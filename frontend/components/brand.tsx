@@ -11,6 +11,7 @@ export function Brand({
   logoUrl,
   compact,
   inverted,
+  accent,
 }: {
   href: string;
   title: string;
@@ -19,6 +20,8 @@ export function Brand({
   logoUrl?: string | null | undefined;
   compact?: boolean;
   inverted?: boolean;
+  /** Solid teal logo tile (side menu). */
+  accent?: boolean;
 }) {
   return (
     <Link href={href} style={{ display: "inline-flex", alignItems: "center", gap: "0.7rem", textDecoration: "none", minWidth: 0 }}>
@@ -33,10 +36,16 @@ export function Brand({
           justifyContent: "center",
           overflow: "hidden",
           color: "#fff",
-          background: inverted
+          background: accent
+            ? "linear-gradient(135deg, #159490, #0e6a67)"
+            : inverted
             ? "rgb(255 255 255 / 0.1)"
             : "linear-gradient(135deg, var(--mantine-color-brand-6), var(--mantine-color-teal-6))",
-          boxShadow: inverted ? "inset 0 0 0 1px rgb(255 255 255 / 0.2)" : "var(--shadow-button)",
+          boxShadow: accent
+            ? "0 8px 18px -10px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.14)"
+            : inverted
+              ? "inset 0 0 0 1px rgb(255 255 255 / 0.2)"
+              : "var(--shadow-button)",
         }}
       >
         {logoUrl ? (
@@ -53,7 +62,7 @@ export function Brand({
             {title}
           </Text>
           {subtitle ? (
-            <Text size="xs" lh={1.2} truncate c={inverted ? "teal.3" : "gray.6"}>
+            <Text size="xs" lh={1.2} truncate c={accent ? "rgb(255 255 255 / 0.6)" : inverted ? "teal.3" : "gray.6"}>
               {subtitle}
             </Text>
           ) : null}

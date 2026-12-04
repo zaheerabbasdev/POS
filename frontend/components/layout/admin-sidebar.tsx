@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Store, ShieldCheck, CreditCard, BarChart3, type LucideIcon } from "lucide-react";
-import { SidebarLink, SidebarShell } from "./sidebar-shell";
+import { SidebarLink, SidebarSection, SidebarShell } from "./sidebar-shell";
 
 interface NavItem {
   title: string;
@@ -29,15 +29,9 @@ export function AdminSidebar({ collapsed }: AdminSidebarProps) {
 
   return (
     <SidebarShell collapsed={collapsed} href="/admin/dashboard" title="Platform Admin" subtitle="Mobile Shop POS" icon={ShieldCheck}>
+      <SidebarSection label="Platform" collapsed={collapsed} />
       {NAV_ITEMS.map((item) => (
-        <SidebarLink
-          key={item.href}
-          href={item.href}
-          title={item.title}
-          icon={item.icon}
-          active={isActive(item.href)}
-          collapsed={collapsed}
-        />
+        <SidebarLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed} />
       ))}
     </SidebarShell>
   );

@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { asyncHandler } from "../../common/middleware/asyncHandler.js";
 import { sendSuccess } from "../../common/utils/apiResponse.js";
 import { AUTH_COOKIE_NAME } from "../../common/constants/auth.js";
-import { isProduction } from "../../config/env.js";
+import { useCrossSiteCookie } from "../../config/env.js";
 import { UnauthorizedError } from "../../common/errors/AppError.js";
 import { logAudit, logAuditFromRequest } from "../../common/utils/auditLog.js";
 import { setAuthCookie } from "../../common/utils/authCookie.js";
@@ -19,7 +19,11 @@ export const logout = asyncHandler(async (_req: Request, res: Response) => {
   // Browsers only clear a cookie when these attributes match how it was
   // set — mismatched sameSite/secure here would silently leave the old
   // cookie in place after "logging out".
-  res.clearCookie(AUTH_COOKIE_NAME, { path: "/", secure: isProduction, sameSite: isProduction ? "none" : "lax" });
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    path: "/",
+    secure: useCrossSiteCookie,
+    sameSite: useCrossSiteCookie ? "none" : "lax",
+  });
   sendSuccess(res, null, "Logout successful.");
 });
 

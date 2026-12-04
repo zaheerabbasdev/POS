@@ -11,6 +11,15 @@ then the supporting back-office modules.
 
 ---
 
+## The desktop app
+
+On a Windows computer the system can also be installed as an ordinary program,
+**Mobile Shop POS**. It works without internet and keeps all data on that
+computer, so use **File → Back up data…** often and keep a copy somewhere else.
+Everything below works the same way in it.
+
+---
+
 ## 1. Logging In & Access Control
 
 **What it's for**: every screen in the app is behind a login. Who can do what is
@@ -272,7 +281,12 @@ sale's item list shows how many were returned.
 
 **Printing an invoice**: from a sale, choose "Print Invoice". The invoice opens in
 a separate, print-friendly tab with a Cancel button that returns to the sale
-detail without printing. The sidebar's navigation groups behave as an accordion:
+detail without printing.
+
+**The side menu**: the highlighted **New Sale (POS)** button sits at the top, small
+yellow numbers show products running low and repairs waiting, and the card at the
+bottom shows your plan (tap it for the Subscription page). Its groups behave as an
+accordion:
 opening Transactions, Service, or another group closes the previously open group;
 when collapsed, the selected group's links appear in a side menu.
 

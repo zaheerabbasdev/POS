@@ -640,6 +640,9 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
 - **Stat tiles** (`components/stat-tile.tsx`) carry status via a text-token color +
   icon, never color alone (warning/critical tones), per the project's dataviz
   guidance.
+- **The side menu** has a pinned New Sale button, a plan card at the bottom, and
+  count pills for low/out-of-stock products and pending repairs (from the same
+  `/dashboard/summary` and `/subscription` queries the pages use).
 - **Sidebar dropdown groups** share one open-group state. In the expanded
   sidebar, opening a group closes the previously open group; in the collapsed
   icon rail, each group opens its links in a side menu and opening another group
@@ -762,6 +765,18 @@ npm run dev               # http://localhost:3000
 build there is only `prisma generate` + `tsc`. Database migrations are not applied
 automatically — run `prisma migrate deploy` against the production database when a
 change includes one.
+
+---
+
+## 10.1 Desktop edition
+
+`desktop/` packages the screens, the engine and a private PostgreSQL 18 into a
+Windows installer with Electron, for a shop that runs everything on one computer
+without internet. All three parts listen on `127.0.0.1` only; the data lives in
+`%APPDATA%\Mobile Shop POS`, with manual backup and restore from the File menu.
+The web version is unaffected: the desktop-only behaviour is switched on by
+`DESKTOP_APP=1` (engine) and `DESKTOP_BUILD=1` (screens build). Build steps and
+limits are in `desktop/README.md`.
 
 ---
 

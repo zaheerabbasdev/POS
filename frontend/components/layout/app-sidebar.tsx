@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Box, UnstyledButton } from "@mantine/core";
+import Link from "next/link";
+import { Box, Group, Text, Tooltip } from "@mantine/core";
 import {
   LayoutDashboard,
   Package,
@@ -27,29 +28,29 @@ import {
   History,
   Undo2,
   RotateCcw,
-  CalendarClock,
   ChevronRight,
+  Crown,
+  ArrowLeftRight,
+  HeartHandshake,
+  Boxes,
   type LucideIcon,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { fetchSettings } from "@/lib/api/settings";
-import { SidebarLink, SidebarShell } from "./sidebar-shell";
+import { fetchDashboardSummary } from "@/lib/api/dashboard";
+import { fetchCurrentSubscription } from "@/lib/api/subscription";
+import { SidebarGroup, SidebarLink, SidebarSection, SidebarShell, type SidebarItem } from "./sidebar-shell";
 
 // ─── Nav data (mirrors backend requirePermission exactly) ─────────────────────
 
-interface NavItem {
-  title: string;
-  href: string;
-  icon: LucideIcon;
+interface NavItem extends SidebarItem {
   permissions?: string[];
 }
 
-const MAIN_NAV_ITEMS: NavItem[] = [
-  { title: "Dashboard",      href: "/dashboard",              icon: LayoutDashboard },
-  { title: "New Sale (POS)", href: "/dashboard/pos",          icon: ShoppingCart, permissions: ["SALE_CREATE"] },
-  { title: "Subscription",   href: "/dashboard/subscription", icon: CalendarClock },
-];
+const DASHBOARD_ITEM: NavItem = { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard };
+// Shown as the highlighted button above the menu.
+const NEW_SALE = { title: "New Sale (POS)", href: "/dashboard/pos", permission: "SALE_CREATE" };
 
 const TRANSACTION_NAV_ITEMS: NavItem[] = [
   { title: "Sales",             href: "/dashboard/sales",            icon: ReceiptText,   permissions: ["SALE_VIEW",     "SALE_CREATE"]    },
@@ -87,13 +88,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { title: "Audit Log", href: "/dashboard/audit-logs", icon: History,     permissions: ["AUDIT_VIEW"]                     },
 ];
 
-const NAV_GROUPS = [
-  { label: "Menu",           items: MAIN_NAV_ITEMS,        flat: true  },
-  { label: "Transactions",   items: TRANSACTION_NAV_ITEMS, flat: false },
-  { label: "Service",        items: SERVICE_NAV_ITEMS,     flat: false },
-  { label: "Insights",       items: INSIGHTS_NAV_ITEMS,    flat: false },
-  { label: "Catalog",        items: CATALOG_NAV_ITEMS,     flat: false },
-  { label: "Administration", items: ADMIN_NAV_ITEMS,       flat: false },
+const NAV_GROUPS: { label: string; icon: LucideIcon; items: NavItem[] }[] = [
+  { label: "Transactions",   icon: ArrowLeftRight, items: TRANSACTION_NAV_ITEMS },
+  { label: "Service",        icon: HeartHandshake, items: SERVICE_NAV_ITEMS     },
+  { label: "Insights",       icon: BarChart3,      items: INSIGHTS_NAV_ITEMS    },
+  { label: "Catalog",        icon: Boxes,          items: CATALOG_NAV_ITEMS     },
+  { label: "Administration", icon: ShieldCheck,    items: ADMIN_NAV_ITEMS       },
 ];
 
 export { NAVBAR_WIDTH, NAVBAR_WIDTH_SM } from "./sidebar-shell";
@@ -105,29 +105,43 @@ export interface AppSidebarProps {
 }
 
 export function AppSidebar({ collapsed }: AppSidebarProps) {
-  const pathname   = usePathname();
-  const { data: user }     = useCurrentUser();
-  const permissions        = user?.permissions ?? [];
+  const pathname = usePathname();
+  const { data: user } = useCurrentUser();
+  const permissions = user?.permissions ?? [];
+  const allowed = (needed: string[] | undefined) => !needed || needed.some((p) => permissions.includes(p));
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: fetchSettings,
     staleTime: 60_000,
   });
+  // Same query the dashboard uses; here it only feeds the attention counts.
+  const { data: summary } = useQuery({
+    queryKey: ["dashboard", "summary"],
+    queryFn: fetchDashboardSummary,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    enabled: Boolean(user),
+  });
+
+  const badges: Record<string, { badge: number; badgeLabel: string }> = summary
+    ? {
+        "/dashboard/inventory": { badge: summary.lowStockProducts + summary.outOfStockProducts, badgeLabel: "low or out of stock" },
+        "/dashboard/repairs": { badge: summary.pendingRepairs, badgeLabel: "repairs pending" },
+      }
+    : {};
 
   // Filter permission-gated items
-  const visibleGroups = NAV_GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((item) =>
-      !item.permissions || item.permissions.some((p) => permissions.includes(p)),
-    ),
-  })).filter((g) => g.items.length > 0);
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => allowed(item.permissions)).map((item) => ({ ...item, ...badges[item.href] })),
+  })).filter((group) => group.items.length > 0);
 
   // "/dashboard" prefixes every page, so it only counts on an exact match.
   const isActive = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
   // Track open collapsible group
-  const activeGroupLabel = visibleGroups.find((g) => !g.flat && g.items.some((item) => isActive(item.href)))?.label;
+  const activeGroupLabel = visibleGroups.find((group) => group.items.some((item) => isActive(item.href)))?.label;
   // Until the user opens or closes a group, show the one holding the current page.
   // (Derived, because the permitted groups are only known once the user has loaded.)
   const [chosenGroup, setOpenGroup] = useState<string | null | undefined>(undefined);
@@ -141,13 +155,20 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
       subtitle="Point of Sale"
       icon={Smartphone}
       logoUrl={settings?.shop_logo}
+      action={allowed([NEW_SALE.permission]) ? <NewSaleButton collapsed={collapsed} active={isActive(NEW_SALE.href)} /> : null}
+      footer={<PlanCard collapsed={collapsed} active={isActive("/dashboard/subscription")} />}
     >
+      <SidebarLink item={DASHBOARD_ITEM} active={isActive(DASHBOARD_ITEM.href)} collapsed={collapsed} />
+
+      <SidebarSection label="Manage" collapsed={collapsed} />
       {visibleGroups.map((group) => (
-        <NavGroup
+        <SidebarGroup
           key={group.label}
-          group={group}
-          collapsed={collapsed}
+          label={group.label}
+          icon={group.icon}
+          items={group.items}
           isActive={isActive}
+          collapsed={collapsed}
           open={openGroup === group.label}
           onOpenChange={(open) => setOpenGroup(open ? group.label : null)}
         />
@@ -156,55 +177,66 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
   );
 }
 
-// ─── NavGroup ─────────────────────────────────────────────────────────────────
+function NewSaleButton({ collapsed, active }: { collapsed: boolean; active: boolean }) {
+  const button = (
+    <Link href={NEW_SALE.href} className="app-nav-cta" aria-current={active ? "page" : undefined} aria-label={NEW_SALE.title}>
+      <ShoppingCart size={18} aria-hidden />
+      {collapsed ? null : NEW_SALE.title}
+    </Link>
+  );
+  return collapsed ? (
+    <Tooltip label={NEW_SALE.title} position="right" withArrow>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  );
+}
 
-function NavGroup({
-  group,
-  collapsed,
-  isActive,
-  open,
-  onOpenChange,
-}: {
-  group: { label: string; items: NavItem[]; flat: boolean };
-  collapsed: boolean;
-  isActive: (href: string) => boolean;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const links = group.items.map((item) => (
-    <SidebarLink
-      key={item.href}
-      href={item.href}
-      title={item.title}
-      icon={item.icon}
-      active={isActive(item.href)}
-      collapsed={collapsed}
-    />
-  ));
+/** The shop's plan, linking to the Subscription page. */
+function PlanCard({ collapsed, active }: { collapsed: boolean; active: boolean }) {
+  const { data: subscription } = useQuery({ queryKey: ["subscription", "current"], queryFn: fetchCurrentSubscription });
 
-  // Collapsed: icons only, with a thin rule between groups.
   if (collapsed) {
     return (
-      <Box style={{ display: "flex", flexDirection: "column", gap: 4, paddingTop: 8, borderTop: "1px solid rgb(255 255 255 / 0.1)" }}>
-        {links}
-      </Box>
+      <SidebarLink item={{ title: "Subscription", href: "/dashboard/subscription", icon: Crown }} active={active} collapsed />
     );
   }
 
-  if (group.flat) {
-    return <Box style={{ display: "flex", flexDirection: "column", gap: 4 }}>{links}</Box>;
-  }
+  const days = subscription?.daysRemaining ?? null;
+  const detail = !subscription
+    ? "View your plan"
+    : subscription.isExpired
+      ? "Expired — choose a plan"
+      : days !== null
+        ? `${days} day${days === 1 ? "" : "s"} left`
+        : "Active";
+  const share =
+    subscription && days !== null && subscription.plan.durationDays > 0
+      ? Math.max(0, Math.min(100, (days / subscription.plan.durationDays) * 100))
+      : null;
 
   return (
-    <Box style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
-      <UnstyledButton className="app-nav-group" onClick={() => onOpenChange(!open)} aria-expanded={open}>
-        {group.label}
-        <ChevronRight
-          size={13}
-          style={{ transform: open ? "rotate(90deg)" : "none", transition: "transform 150ms ease" }}
-        />
-      </UnstyledButton>
-      {open ? links : null}
-    </Box>
+    <Link href="/dashboard/subscription" className="app-plan-card" aria-current={active ? "page" : undefined}>
+      <Group gap="sm" wrap="nowrap">
+        <Box c="yellow.4" style={{ display: "flex" }}>
+          <Crown size={20} aria-hidden />
+        </Box>
+        <Box style={{ minWidth: 0, flex: 1 }}>
+          <Text size="sm" fw={700} lh={1.25} truncate>
+            {subscription?.plan.name ?? "Subscription"}
+          </Text>
+          <Text size="xs" c="brand.2" lh={1.35}>
+            {detail}
+          </Text>
+        </Box>
+        <ChevronRight size={15} aria-hidden style={{ opacity: 0.6 }} />
+      </Group>
+      {share !== null ? (
+        <div className="app-plan-track" aria-hidden>
+          <span style={{ width: `${share}%` }} />
+        </div>
+      ) : null}
+    </Link>
   );
 }

@@ -1,6 +1,6 @@
 import type { Response } from "express";
 import { AUTH_COOKIE_NAME } from "../constants/auth.js";
-import { env, isProduction } from "../../config/env.js";
+import { env, useCrossSiteCookie } from "../../config/env.js";
 import { parseDurationMs } from "./duration.js";
 
 /**
@@ -11,7 +11,7 @@ import { parseDurationMs } from "./duration.js";
 export function setAuthCookie(res: Response, token: string): void {
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: isProduction,
+    secure: useCrossSiteCookie,
     // "lax" only sends the cookie on same-site requests — fine for local
     // dev (frontend and backend share a hostname, just different ports),
     // but breaks login entirely once frontend (Vercel) and backend (a
@@ -19,7 +19,7 @@ export function setAuthCookie(res: Response, token: string): void {
     // fetch calls would never carry it. "none" is required for that case,
     // and browsers only honor "none" when the cookie is also Secure
     // (isProduction implies https, so this pairing is always valid).
-    sameSite: isProduction ? "none" : "lax",
+    sameSite: useCrossSiteCookie ? "none" : "lax",
     maxAge: parseDurationMs(env.JWT_EXPIRES_IN),
     path: "/",
   });

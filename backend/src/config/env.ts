@@ -7,6 +7,10 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
+  // Interface to listen on. Unset = all interfaces; the desktop app sets 127.0.0.1.
+  HOST: z.string().optional(),
+  // "1" when run inside the desktop app (see desktop/).
+  DESKTOP_APP: z.string().optional(),
 
   // Prisma CLI datasource (see prisma.config.ts) — proxy URL for local `prisma dev`.
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required."),
@@ -57,6 +61,11 @@ export const env = loadEnv();
 export const isProduction = env.NODE_ENV === "production";
 export const isDevelopment = env.NODE_ENV === "development";
 export const isTest = env.NODE_ENV === "test";
+export const isDesktop = env.DESKTOP_APP === "1";
+
+// Hosted production needs a Secure, SameSite=None cookie (screens and engine on
+// different domains). The desktop app serves both over plain http on this PC.
+export const useCrossSiteCookie = isProduction && !isDesktop;
 
 export const corsOrigins = env.CORS_ORIGIN.split(",").map((origin) => origin.trim());
 

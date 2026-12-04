@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <title>Mobile Shop POS</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        font-family: "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; -webkit-app-region: drag;
+        background: radial-gradient(ellipse at 88% 0%, rgba(22, 166, 161, 0.55), transparent 58%), linear-gradient(135deg, #091d32, #123b63);
+      }
+      h1 { margin: 0; font-size: 24px; }
+      p { margin: 0; font-size: 13px; color: #aff0ee; }
+      .spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.2); border-top-color: #4fe8e2; animation: spin 0.9s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <h1>Mobile Shop POS</h1>
+    <div class="spinner"></div>
+    <p id="status">Starting…</p>
+  </body>
+</html>

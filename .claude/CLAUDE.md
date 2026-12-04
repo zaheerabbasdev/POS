@@ -16,6 +16,11 @@ shared package) — `backend/` and `frontend/` each have their own
 `package.json`, `node_modules`, and git-ignored `.env`, and are run/deployed
 separately.
 
+A third folder, `desktop/`, wraps both apps plus a private PostgreSQL into a
+Windows installer (Electron) — see `desktop/README.md`. `npm run dist` there
+builds it; the engine detects it through `DESKTOP_APP=1` (and listens on
+`HOST`), and `next.config.ts` emits a standalone build when `DESKTOP_BUILD=1`.
+
 Requirements source: `req/POS Doc.docx` (a 6-volume BRD/SRS/DDD/SAD/UI-UX/API
 spec), extracted to `req/POS_Doc_extracted.txt`.
 
@@ -697,7 +702,8 @@ All built on Mantine. A typical list page is `PageHeader` + `Paper` +
   `change-password-dialog.tsx`, `login-form.tsx` (`variant="shop"|"platform"`),
   `register-shop-form.tsx`, `forgot-password-form.tsx`,
   `reset-password-form.tsx`.
-- `components/layout/` — `sidebar-shell.tsx` (the dark side menu and its links),
+- `components/layout/` — `sidebar-shell.tsx` (the dark side menu: links,
+  collapsible groups that become pop-out menus when narrow, attention badges),
   `app-sidebar.tsx` (filters nav items against the current user's
   `permissions[]`), `admin-sidebar.tsx`, `dashboard-header.tsx`.
 

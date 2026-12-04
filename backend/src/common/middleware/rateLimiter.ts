@@ -3,6 +3,7 @@ import rateLimitImport, {
   type RateLimitRequestHandler,
 } from "express-rate-limit";
 import type { Request, Response } from "express";
+import { isDesktop } from "../../config/env.js";
 import { HttpStatus } from "../constants/httpStatus.js";
 import { ErrorCode } from "../constants/errorCodes.js";
 
@@ -26,6 +27,8 @@ const rateLimit = rateLimitImport as unknown as (
 export const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 1000,
+  // On the desktop the only caller is this PC, and a busy counter would hit the cap.
+  skip: () => isDesktop,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req: Request, res: Response) => {

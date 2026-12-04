@@ -1,0 +1,53 @@
+{
+  "name": "mobile-shop-pos",
+  "productName": "Mobile Shop POS",
+  "version": "1.0.0",
+  "description": "Point of Sale and inventory management for a mobile phone shop — desktop edition",
+  "author": "Mobile Shop POS",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "stage": "node scripts/stage.js",
+    "start": "electron .",
+    "pack": "node scripts/stage.js && electron-builder --dir",
+    "dist": "node scripts/stage.js && electron-builder"
+  },
+  "dependencies": {
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "local.mobileshoppos.desktop",
+    "productName": "Mobile Shop POS",
+    "electronVersion": "45.3.3",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "lib/**/*",
+      "splash.html"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "afterPack": "scripts/after-pack.js",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mobile Shop POS",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "MobileShopPOS-Setup-${version}.${ext}"
+    }
+  }
+}

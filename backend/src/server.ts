@@ -10,9 +10,8 @@ async function bootstrap(): Promise<void> {
 
   const app = createApp();
 
-  const server: Server = app.listen(env.PORT, () => {
-    logger.info(`Mobile Shop POS API listening on port ${env.PORT} [${env.NODE_ENV}]`);
-  });
+  const onListening = () => logger.info(`Mobile Shop POS API listening on port ${env.PORT} [${env.NODE_ENV}]`);
+  const server: Server = env.HOST ? app.listen(env.PORT, env.HOST, onListening) : app.listen(env.PORT, onListening);
 
   registerShutdownHandlers(server);
 }

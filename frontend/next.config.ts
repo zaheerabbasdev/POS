@@ -21,7 +21,11 @@ import type { NextConfig } from "next";
 // directly as before.
 const backendUrl = process.env.NEXT_PUBLIC_API_URL;
 
+// Set only by desktop/scripts/stage.js: a self-contained server the desktop app can ship.
+const desktopBuild = process.env.DESKTOP_BUILD === "1";
+
 const nextConfig: NextConfig = {
+  ...(desktopBuild ? { output: "standalone" as const, outputFileTracingRoot: __dirname } : {}),
    devIndicators: false,
   // Next's dev server blocks cross-origin requests to dev assets (_next/*)
   // by default — only `localhost` is allowed out of the box. Wildcarded to
