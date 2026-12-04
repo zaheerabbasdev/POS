@@ -179,7 +179,7 @@ function NewShopPageContent() {
                 </SimpleGrid>
               </Stack>
 
-              <Button type="submit" color="indigo" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+              <Button type="submit" color="brand" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
                 Create Shop
               </Button>
             </Stack>

@@ -83,7 +83,7 @@ export default function SalesReturnsPage() {
             disabled={isLoadingSale}
             loading={isLoadingSale}
             leftSection={<Plus size={16} />}
-            color="indigo"
+            color="brand"
           >
             New Return
           </Button>

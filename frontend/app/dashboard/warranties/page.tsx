@@ -135,7 +135,7 @@ export default function WarrantiesPage() {
               align: "right",
               render: (w) =>
                 w.status === "ACTIVE" ? (
-                  <Button variant="subtle" size="xs" color="indigo" onClick={() => openClaim(w)}>
+                  <Button variant="subtle" size="xs" color="brand" onClick={() => openClaim(w)}>
                     Claim
                   </Button>
                 ) : null,

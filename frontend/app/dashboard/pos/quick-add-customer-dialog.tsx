@@ -88,7 +88,7 @@ export function QuickAddCustomerDialog({ open, onOpenChange, onCreated }: QuickA
               <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" color="indigo" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+              <Button type="submit" color="brand" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
                 Add Customer
               </Button>
             </Group>

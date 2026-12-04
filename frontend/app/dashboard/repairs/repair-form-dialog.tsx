@@ -166,7 +166,7 @@ function RepairFormDialogBody({ onOpenChange }: { onOpenChange: (open: boolean) 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="indigo">
+          <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="brand">
             Create Repair Ticket
           </Button>
         </Group>

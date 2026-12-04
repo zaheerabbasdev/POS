@@ -104,7 +104,7 @@ function AddPartDialogBody({ repairId, onOpenChange }: { repairId: string; onOpe
           Cancel
         </Button>
         <Button
-          color="indigo"
+          color="brand"
           disabled={!productId || !quantity || !unitPrice || mutation.isPending}
           loading={mutation.isPending}
           onClick={() => mutation.mutate()}

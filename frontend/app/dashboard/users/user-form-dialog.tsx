@@ -193,7 +193,7 @@ function UserFormDialogBody({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="indigo">
+          <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="brand">
             {isEditing ? "Save changes" : "Create user"}
           </Button>
         </Group>

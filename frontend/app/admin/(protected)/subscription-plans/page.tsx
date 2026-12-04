@@ -43,7 +43,7 @@ function AdminSubscriptionPlansPageContent() {
           title="Subscription Plans"
           description="Plans shops can subscribe to from their own Subscription page."
         />
-        <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+        <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
           Create Plan
         </Button>
       </Group>
@@ -67,7 +67,7 @@ function AdminSubscriptionPlansPageContent() {
               key: "type",
               header: "Type",
               render: (r) => (
-                <Badge variant={r.isTrial ? "outline" : "light"} color={r.isTrial ? "indigo" : "gray"}>
+                <Badge variant={r.isTrial ? "outline" : "light"} color={r.isTrial ? "brand" : "gray"}>
                   {r.isTrial ? "Trial" : "Paid"}
                 </Badge>
               ),

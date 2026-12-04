@@ -61,7 +61,7 @@ function ExtendTrialDialog({
             <Button
               key={preset}
               variant={days === preset ? "filled" : "outline"}
-              color="indigo"
+              color="brand"
               size="sm"
               onClick={() => setDays(preset)}
             >
@@ -89,7 +89,7 @@ function ExtendTrialDialog({
             Cancel
           </Button>
           <Button
-            color="indigo"
+            color="brand"
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !reason.trim() || effectiveDays <= 0}
             loading={mutation.isPending}

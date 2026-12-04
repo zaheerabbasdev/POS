@@ -13,16 +13,15 @@ import {
   TextInput,
   PasswordInput,
   Button,
-  Card,
   Text,
   Alert,
   Anchor,
   Group,
 } from "@mantine/core";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 import { registerShop } from "@/lib/api/registration";
 import { getApiErrorMessage } from "@/lib/api-client";
-import { currentUserQueryKey } from "@/hooks/use-current-user";
 
 // Mirrors the backend's registerShopSchema (modules/registration/registration.validation.ts).
 const registerShopFormSchema = z
@@ -93,7 +92,7 @@ export function RegisterShopForm() {
         },
       }),
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
+      queryClient.clear(); // registering signs in to a brand-new shop
       setTrialEndDate(result.trial.endDate);
     },
     onError: (error) => {
@@ -103,20 +102,15 @@ export function RegisterShopForm() {
 
   if (mutation.isSuccess) {
     return (
-      <Card shadow="sm" radius="md" withBorder p="xl" w="100%" maw={400}>
+      <AuthShell title="You're all set 🎉" subtitle="Your shop has been registered.">
         <Stack gap="md">
-          <Stack gap={0}>
-            <Text fw={700} size="xl">You&apos;re all set 🎉</Text>
-            <Text size="sm" c="dimmed">Your shop has been registered.</Text>
-          </Stack>
-          
           <Alert icon={<CheckCircle2 size={16} />} color="teal" variant="light">
             Your 1-month free trial is active — no payment required.
             {trialEndDate ? ` It runs until ${new Date(trialEndDate).toLocaleDateString()}.` : null}
           </Alert>
 
           <Button
-            color="indigo"
+            color="brand"
             onClick={() => {
               router.push("/dashboard");
               router.refresh();
@@ -125,18 +119,13 @@ export function RegisterShopForm() {
             Continue to POS
           </Button>
         </Stack>
-      </Card>
+      </AuthShell>
     );
   }
 
   return (
-    <Card shadow="sm" radius="md" withBorder p="xl" w="100%" maw={600}>
+    <AuthShell wide title="Register your shop" subtitle="Set up your shop and start a 1-month free trial — no payment required.">
       <Stack gap="md">
-        <Stack gap={0}>
-          <Text fw={700} size="xl">Register your shop</Text>
-          <Text size="sm" c="dimmed">Set up your shop and start a 1-month free trial — no payment required.</Text>
-        </Stack>
-
         <form
           onSubmit={handleSubmit((values) => {
             setFormError(null);
@@ -227,7 +216,7 @@ export function RegisterShopForm() {
               </SimpleGrid>
             </Stack>
 
-            <Button type="submit" color="indigo" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+            <Button type="submit" color="brand" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
               Register Shop
             </Button>
           </Stack>
@@ -240,6 +229,6 @@ export function RegisterShopForm() {
           </Anchor>
         </Text>
       </Stack>
-    </Card>
+    </AuthShell>
   );
 }

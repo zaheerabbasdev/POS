@@ -79,7 +79,7 @@ export default function PurchaseReturnsPage() {
             disabled={isLoadingPurchase}
             loading={isLoadingPurchase}
             leftSection={<Plus size={16} />}
-            color="indigo"
+            color="brand"
           >
             New Return
           </Button>

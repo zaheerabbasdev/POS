@@ -104,7 +104,7 @@ export default function SettingsPage() {
 
             <Group mt="md">
               <Button
-                color="indigo"
+                color="brand"
                 disabled={!form || mutation.isPending}
                 loading={mutation.isPending}
                 onClick={() => form && mutation.mutate(form)}

@@ -59,7 +59,7 @@ export function HistoryDialog({ open, onOpenChange, item }: HistoryDialogProps) 
                   <Table.Td>
                     <Badge variant="outline" color="gray">{entry.type}</Badge>
                   </Table.Td>
-                  <Table.Td ta="right" c={entry.quantity < 0 ? "red" : "indigo"} fw={500}>
+                  <Table.Td ta="right" c={entry.quantity < 0 ? "red" : "brand"} fw={500}>
                     {entry.quantity > 0 ? `+${entry.quantity}` : entry.quantity}
                   </Table.Td>
                   <Table.Td c="dimmed">{entry.remarks ?? "—"}</Table.Td>

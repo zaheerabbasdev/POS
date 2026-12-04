@@ -199,7 +199,7 @@ function PurchaseReturnDialogBody({
           disabled={!hasAnyQuantity || !!tooMany || mutation.isPending}
           loading={mutation.isPending}
           onClick={() => mutation.mutate()}
-          color="indigo"
+          color="brand"
         >
           Process Return
         </Button>

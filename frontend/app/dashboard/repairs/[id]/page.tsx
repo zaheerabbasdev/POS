@@ -192,7 +192,7 @@ export default function RepairDetailPage(props: PageProps<"/dashboard/repairs/[i
               disabled={detailsMutation.isPending}
               loading={detailsMutation.isPending}
               onClick={() => detailsMutation.mutate()}
-              color="indigo"
+              color="brand"
             >
               Save Details
             </Button>

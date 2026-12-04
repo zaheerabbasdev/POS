@@ -113,7 +113,7 @@ export default function PrintSalePage(props: PageProps<"/print/sales/[id]">) {
         <Button variant="default" component={Link} href={`/dashboard/sales/${sale.id}`}>
           Cancel
         </Button>
-        <Button color="indigo" onClick={() => window.print()} leftSection={<Printer size={16} />}>
+        <Button color="brand" onClick={() => window.print()} leftSection={<Printer size={16} />}>
           Print
         </Button>
       </div>

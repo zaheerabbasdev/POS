@@ -53,7 +53,7 @@ export default function CustomersPage() {
         title="Customers"
         description="Manage customer records and outstanding balances."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Customer
           </Button>
         }

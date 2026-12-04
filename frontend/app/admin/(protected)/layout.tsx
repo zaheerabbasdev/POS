@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Box, Drawer } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { NAVBAR_WIDTH } from "@/components/layout/sidebar-shell";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { TenantRedirectGuard } from "@/components/tenant-redirect-guard";
 
@@ -20,7 +21,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <Drawer
         opened={mobileOpen && (isMobile ?? false)}
         onClose={closeMobile}
-        size={240}
+        size={NAVBAR_WIDTH}
         padding={0}
         withCloseButton={false}
         hiddenFrom="sm"
@@ -45,14 +46,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 
           <Box
             component="main"
-            style={{
-              flex: 1,
-              overflowY: "auto",
-              padding: "1.5rem",
-              backgroundColor: "var(--mantine-color-gray-0)",
-            }}
+            style={{ flex: 1, overflowY: "auto" }}
+            p={{ base: "md", sm: "lg", lg: 32 }}
           >
-            {children}
+            <Box className="app-rise" maw={1280} mx="auto">
+              {children}
+            </Box>
           </Box>
         </Box>
       </Box>

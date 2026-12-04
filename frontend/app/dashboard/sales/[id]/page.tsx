@@ -265,7 +265,7 @@ export default function SaleDetailPage(props: PageProps<"/dashboard/sales/[id]">
                 disabled={!paymentAmount || paymentMutation.isPending}
                 loading={paymentMutation.isPending}
                 onClick={() => paymentMutation.mutate()}
-                color="indigo"
+                color="brand"
               >
                 Record Payment
               </Button>

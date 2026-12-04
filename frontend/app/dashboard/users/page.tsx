@@ -65,7 +65,7 @@ export default function UsersPage() {
         title="Users"
         description="Manage who can access the POS system and their roles."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add User
           </Button>
         }

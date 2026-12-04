@@ -106,7 +106,7 @@ export default function SubscriptionPage() {
                       mt="md"
                       fullWidth
                       variant={isCurrent ? "outline" : "filled"}
-                      color={isCurrent ? "gray" : "indigo"}
+                      color={isCurrent ? "gray" : "brand"}
                       disabled={isCurrent}
                       onClick={() => setSelectedPlan(plan)}
                     >

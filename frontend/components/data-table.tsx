@@ -72,17 +72,16 @@ export function DataTable<T>({
               <Table.Td colSpan={columns.length}>
                 <Stack align="center" py="xl" gap="xs">
                   <ThemeIcon
-                    size={44}
-                    radius="md"
-                    style={{
-                      backgroundColor: "var(--mantine-color-gray-1)",
-                      color: "var(--mantine-color-gray-5)",
-                      border: "none",
-                    }}
+                    size={56}
+                    radius="lg"
+                    variant="light"
+                    color="brand"
+                    mb={6}
+                    style={{ boxShadow: "0 0 0 8px color-mix(in srgb, var(--mantine-color-brand-0) 60%, transparent)" }}
                   >
                     <PackageSearch size={22} />
                   </ThemeIcon>
-                  <Text fw={500} size="sm" c="dimmed">
+                  <Text fw={700} size="md" c="gray.9">
                     {emptyTitle}
                   </Text>
                   <Text size="xs" c="dimmed">

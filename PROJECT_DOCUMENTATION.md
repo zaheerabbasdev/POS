@@ -22,11 +22,11 @@ warranties, and needs its own books (expenses, cash drawer, reports).
 | Layer | Technology |
 |---|---|
 | Frontend framework | Next.js 16 (App Router), React, TypeScript |
-| Frontend UI | Tailwind CSS + a shadcn-style component set built on **Base UI** (`@base-ui/react`) — not Radix |
+| Frontend UI | **Mantine v7** with a central theme (`lib/theme.ts`); replaced the earlier Base UI/shadcn component set on 2026-09-01, and restyled on 2026-12-04 to match the Doctor Appointment System. Tailwind CSS is still loaded for a few layout classes |
 | Frontend data | TanStack Query (React Query), react-hook-form + zod |
 | Backend framework | Node.js + Express 5, TypeScript (ESM/NodeNext) |
 | Database | PostgreSQL, via **Prisma ORM 7** using the `@prisma/adapter-pg` driver adapter (Prisma 7 dropped the bundled query engine binary for SQL databases) |
-| Local dev database | Prisma's local Postgres dev server (`prisma dev` — a self-contained Postgres-compatible server, not a system Postgres install) |
+| Local dev database | Prisma's local dev server (`prisma dev`) or a real PostgreSQL install — see §10 |
 | Auth | JWT in an httpOnly cookie (`pos_token`), verified server-side on every request |
 | Image storage | Cloudinary |
 | PDF/Excel export | `pdfkit` (hand-rolled table layout), `exceljs` |
@@ -57,16 +57,18 @@ pos/
 │       └── modules/                # One folder per business domain (see §7)
 ├── frontend/
 │   ├── app/
-│   │   ├── login/, forgot-password/, reset-password/   # Public auth pages
-│   │   └── dashboard/              # Everything behind auth — one folder per feature
+│   │   ├── login/, register/, forgot-password/, reset-password/   # Public auth pages
+│   │   ├── admin/                  # Platform Admin area, with its own login
+│   │   ├── print/                  # Chrome-free invoice and repair receipt views
+│   │   └── dashboard/              # Shop area behind auth — one folder per feature
 │   ├── components/
-│   │   ├── ui/                     # Base UI–backed primitives (button, dialog, select, table, …)
-│   │   ├── layout/                 # app-sidebar.tsx, dashboard-header.tsx
-│   │   └── *.tsx                   # Shared feature components (stat-tile, confirm-dialog, export-menu, image-upload-field, …)
+│   │   ├── layout/                 # sidebar-shell.tsx, app-sidebar.tsx, admin-sidebar.tsx, dashboard-header.tsx
+│   │   └── *.tsx                   # Shared Mantine components (see §8.3)
 │   ├── lib/
 │   │   ├── api-client.ts           # axios instance (withCredentials, base URL)
-│   │   ├── api/                    # One file per backend module — typed fetch functions
-│   │   └── select-items.ts         # Static label maps for Base UI `<Select items={...}>`
+│   │   ├── api/                    # One file per area — typed fetch functions
+│   │   ├── theme.ts                # Mantine theme + status color maps
+│   │   └── select-items.ts         # Static value → label maps for dropdowns
 │   ├── hooks/use-current-user.ts
 │   └── proxy.ts                    # Route protection (Next.js 16's renamed middleware.ts)
 └── PROJECT_DOCUMENTATION.md        # This file
@@ -585,7 +587,8 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
 
 | Route | Purpose |
 |---|---|
-| `/admin` | Platform dashboard — stat tiles + recent shops. |
+| `/admin/login` | Platform Admin sign-in, separate from the shop `/login` (public). |
+| `/admin/dashboard` | Platform dashboard — stat tiles + recent shops. `/admin` redirects here. |
 | `/admin/shops` | List + search/filter by status. |
 | `/admin/shops/new` | Create-shop form — always grants a free trial. |
 | `/admin/subscription-plans` | Plan list + create/edit dialog. |
@@ -597,7 +600,8 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
 | Route | Purpose |
 |---|---|
 | `/dashboard` | Real-data landing page — stat tiles + recent sales/purchases |
-| `/dashboard/pos` | Point-of-sale screen (product search, cart, checkout) |
+| `/dashboard/pos` | Point-of-sale screen (search/barcode mode, cart, discounts, quick-add customer, split payment, held sales) |
+| `/dashboard/sales-returns`, `/purchase-returns` | Return lists |
 | `/dashboard/subscription` | Trial/plan status (multi-tenancy — `TrialStatus` component) |
 | `/dashboard/sales`, `/sales/[id]` | Sales list + detail (payment recording, cancel, return) |
 | `/dashboard/purchases`, `/purchases/new`, `/purchases/[id]` | Purchase list, create, detail (return) |
@@ -614,19 +618,23 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
 
 - **Data fetching**: every list/detail page uses `useQuery`; every write uses
   `useMutation` + `queryClient.invalidateQueries` on success + a `sonner` toast.
-- **Form dialogs use the "key-based remount" pattern**, not a `reset()`-in-`useEffect`.
-  A dialog's inner body is only mounted while `open` is true, keyed on the entity's
-  id (`key={entity?.id ?? "new"}`), with `defaultValues` computed directly from props.
-  This was a deliberate fix after a real bug: an earlier version used
-  `useEffect(() => { if (open) reset(...) }, [open, entity, reset])`, and when one of
-  the effect's dependencies was a `Map` recomputed from an async query, the effect
-  re-fired *after* the dialog was already open — wiping out fields the user had
-  already typed. Remounting instead of resetting eliminates that whole class of bug.
-- **Base UI `<Select>` needs an `items` prop** (a `{value: label}` map) whenever it
-  has a pre-filled or default value — without it, the trigger shows the raw value
-  (a UUID, an enum constant) instead of the label until the dropdown is opened once.
-  Static maps live in `lib/select-items.ts`; dynamic ones are `useMemo`-derived from
-  fetched data.
+- **New form dialogs should use the "key-based remount" pattern.** The inner body is
+  only mounted while `open` is true, keyed on the entity's id
+  (`key={entity?.id ?? "new"}`), with `defaultValues` computed directly from props.
+  It fixes a real bug: `useEffect(() => { if (open) reset(...) }, [open, entity,
+  reset])` re-fires while the dialog is open whenever a dependency changes, wiping
+  fields the user had already typed. The employee, expense, user, subscription-plan,
+  product and purchase edit dialogs follow it. The last two are fed by a live query,
+  so they also use `values` with `keepDirtyValues`: a refetch updates only untouched
+  fields (BUG-014). The brand, category, customer, inventory adjustment, product
+  model, quick-add customer, role and supplier dialogs still reset inside
+  `useEffect`, which is safe only while their dependencies stay stable.
+- **Nothing shop-specific survives an account change.** The query cache is cleared
+  on logout, login and registration, and POS held sales are stored per shop id
+  (BUG-013).
+- **Mantine `<Select>`** takes `data={[{ value, label }]}` and is wired to
+  `react-hook-form` via `watch()`/`setValue()` or `Controller`. Static maps live in
+  `lib/select-items.ts`; dynamic lists are `useMemo`-derived from fetched data.
 - **`react-hook-form`'s `watch()` triggers a harmless React Compiler warning**
   ("incompatible library") — expected and ignored throughout.
 - **Stat tiles** (`components/stat-tile.tsx`) carry status via a text-token color +
@@ -639,12 +647,19 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
 
 ### 8.3 Shared components worth knowing
 
-- `image-upload-field.tsx` — thumbnail + Upload/Replace/Remove, used identically for
-  Employee photos, Customer attachments, and Repair photos. Backed by a *live*
-  per-entity query (not the possibly-stale prop the parent list passed in), so a
-  fresh upload shows immediately without closing and reopening the dialog.
-- `export-menu.tsx` — a small PDF/Excel/CSV dropdown reused on every report card.
-- `confirm-dialog.tsx` — shared yes/no confirmation for every delete action.
+- `page-header.tsx`, `data-table.tsx` (loading and empty states built in),
+  `pagination-controls.tsx`, `action-menu.tsx` — the building blocks of a list page.
+- `confirm-modal.tsx` — confirmation that explains the consequence of a destructive
+  action (`confirm-dialog.tsx` is a simpler older variant).
+- `currency-display.tsx`, `status-badge.tsx`, `stat-card.tsx`, `stat-tile.tsx`.
+- `image-upload-field.tsx` — thumbnail + Upload/Replace/Remove, used for Employee
+  photos, Customer attachments, Repair photos and the shop logo. Product photos
+  have an upload endpoint but no screen for it.
+- `export-menu.tsx` — a small PDF/Excel/CSV dropdown reused on the report cards.
+- `auth-shell.tsx`, `brand.tsx`, `welcome-banner.tsx`, `layout/sidebar-shell.tsx` —
+  the shared frame of the look: navy side menu, split sign-in pages, dashboard banner.
+  Colors are named by role in `lib/theme.ts`; shared CSS classes are in
+  `app/globals.css`.
 
 ---
 
@@ -654,8 +669,8 @@ and vice versa — `components/tenant-redirect-guard.tsx`):
   old bundled query-engine binary is gone. `prisma.config.ts` configures this; the
   generated client is TypeScript source (not pre-built JS), so relative imports
   inside it need `.js` suffixes under NodeNext module resolution.
-- **The local dev database is `prisma dev`**, not a system Postgres install. It must
-  be running (`npx prisma dev` in its own terminal) before the backend can connect —
+- **When `backend/.env` points at `prisma dev`** (§10, option B), it must be
+  running (`npx prisma dev` in its own terminal) before the backend can connect —
   `DATABASE_URL` points at its proxy port. This local server has occasionally needed
   a restart after being idle (a connection-pool staleness issue, not an application
   bug) — if `dashboard/summary` or any endpoint starts 500ing with a generic
@@ -681,7 +696,10 @@ Two ways to provide the Postgres database `DATABASE_URL`/`DIRECT_DATABASE_URL` p
 either works unchanged with the rest of the stack, since Prisma just sees a connection string
 either way.
 
-### Option A — a real local PostgreSQL install (this machine's setup)
+`backend/.env` decides which one is in use. On this machine it pointed at option B
+when checked on 2026-12-04.
+
+### Option A — a real local PostgreSQL install
 
 A standard PostgreSQL server (e.g. installed via the official Windows installer, which also
 bundles pgAdmin) running as a normal service on port 5432, with a dedicated database
@@ -731,14 +749,19 @@ CLOUDINARY_API_KEY=...
 CLOUDINARY_API_SECRET=...
 ```
 
-Seeded admin login: `admin` / `Abc@1234` (seed script prints a warning to change
-it immediately).
+Seeded logins: shop `admin` / `Admin@12345`, Platform Admin `platformadmin` /
+`Platform@12345` (seed script prints a warning to change them immediately).
 
 **Frontend**:
 ```bash
 cd frontend
 npm run dev               # http://localhost:3000
 ```
+
+**Deployment note**: the backend deploys to Vercel as a serverless function, and the
+build there is only `prisma generate` + `tsc`. Database migrations are not applied
+automatically — run `prisma migrate deploy` against the production database when a
+change includes one.
 
 ---
 

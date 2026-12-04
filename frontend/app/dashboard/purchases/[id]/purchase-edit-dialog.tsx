@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -34,38 +34,49 @@ interface PurchaseEditDialogProps {
 }
 
 export function PurchaseEditDialog({ open, onOpenChange, purchase }: PurchaseEditDialogProps) {
+  return (
+    <Modal opened={open} onClose={() => onOpenChange(false)} title="Edit Purchase" size="md">
+      {open && <PurchaseEditForm key={purchase.id} purchase={purchase} onOpenChange={onOpenChange} />}
+    </Modal>
+  );
+}
+
+function PurchaseEditForm({
+  purchase,
+  onOpenChange,
+}: {
+  purchase: PurchaseDetail;
+  onOpenChange: (open: boolean) => void;
+}) {
   const queryClient = useQueryClient();
 
   const { data: suppliers } = useQuery({
     queryKey: ["suppliers", { forSelect: true }],
     queryFn: () => fetchSuppliers({ status: "active", limit: 100 }),
-    enabled: open,
   });
 
   const supplierOptions = useMemo(() => {
     return (suppliers?.data ?? []).map((s) => ({ value: s.id, label: s.name }));
   }, [suppliers]);
 
+  const initialValues: PurchaseEditValues = {
+    supplierId: purchase.supplier.id,
+    purchaseDate: purchase.purchaseDate.slice(0, 10),
+    remarks: purchase.remarks ?? "",
+  };
   const {
     register,
     handleSubmit,
-    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm<PurchaseEditValues>({
     resolver: zodResolver(purchaseEditSchema),
-    defaultValues: { supplierId: "", purchaseDate: "", remarks: "" },
+    defaultValues: initialValues,
+    // A refreshed record updates the fields the user hasn't touched, never the
+    // ones they have (BUG-014).
+    values: initialValues,
+    resetOptions: { keepDirtyValues: true },
   });
-
-  useEffect(() => {
-    if (open) {
-      reset({
-        supplierId: purchase.supplier.id,
-        purchaseDate: purchase.purchaseDate.slice(0, 10),
-        remarks: purchase.remarks ?? "",
-      });
-    }
-  }, [open, purchase, reset]);
 
   const mutation = useMutation({
     mutationFn: (values: PurchaseEditValues) =>
@@ -84,54 +95,47 @@ export function PurchaseEditDialog({ open, onOpenChange, purchase }: PurchaseEdi
   });
 
   return (
-    <Modal
-      opened={open}
-      onClose={() => onOpenChange(false)}
-      title="Edit Purchase"
-      size="md"
-    >
-      <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
-        <Stack gap="md">
-          <Controller
-            name="supplierId"
-            control={control}
-            render={({ field }) => (
-              <Select
-                label="Supplier"
-                placeholder="Select a supplier"
-                data={supplierOptions}
-                value={field.value}
-                onChange={(v) => field.onChange(v ?? "")}
-                error={errors.supplierId?.message}
-                withAsterisk
-              />
-            )}
-          />
+    <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
+      <Stack gap="md">
+        <Controller
+          name="supplierId"
+          control={control}
+          render={({ field }) => (
+            <Select
+              label="Supplier"
+              placeholder="Select a supplier"
+              data={supplierOptions}
+              value={field.value}
+              onChange={(v) => field.onChange(v ?? "")}
+              error={errors.supplierId?.message}
+              withAsterisk
+            />
+          )}
+        />
 
-          <TextInput
-            label="Purchase date"
-            type="date"
-            withAsterisk
-            {...register("purchaseDate")}
-            error={errors.purchaseDate?.message}
-          />
+        <TextInput
+          label="Purchase date"
+          type="date"
+          withAsterisk
+          {...register("purchaseDate")}
+          error={errors.purchaseDate?.message}
+        />
 
-          <Textarea
-            label="Remarks"
-            minRows={2}
-            {...register("remarks")}
-          />
+        <Textarea
+          label="Remarks"
+          minRows={2}
+          {...register("remarks")}
+        />
 
-          <Group justify="flex-end" mt="md">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="indigo">
-              Save changes
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Modal>
+        <Group justify="flex-end" mt="md">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="brand">
+            Save changes
+          </Button>
+        </Group>
+      </Stack>
+    </form>
   );
 }

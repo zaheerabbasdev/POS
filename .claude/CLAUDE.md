@@ -42,14 +42,15 @@ they drift.
 | Layer | Technology |
 |---|---|
 | Frontend framework | Next.js 16 (App Router), React 19, TypeScript |
-| Frontend UI | Tailwind CSS v4 + a shadcn-style component set built on **Base UI** (`@base-ui/react`) — **not Radix** |
-| Frontend data/forms | TanStack Query v5 (React Query), TanStack Table v9, `react-hook-form` + `@hookform/resolvers` + `zod` |
-| Frontend state | `zustand` (light client state), `axios` for HTTP |
-| Frontend extras | `recharts` (report charts), `date-fns` + `react-day-picker` (dates), `lucide-react` (icons), `sonner` (toasts), `class-variance-authority`/`clsx`/`tailwind-merge` (styling utils) |
+| Frontend UI | **Mantine v7** (`@mantine/core`, `@mantine/hooks`), theme in `frontend/lib/theme.ts`; since 2026-12-04 the look follows the Doctor Appointment System (navy `brand` primary, teal accent, Inter + Plus Jakarta Sans headings). Replaced the earlier Base UI/shadcn component set on 2026-09-01 (`components/ui/` no longer exists). Tailwind CSS v4 is still loaded and used for a few layout classes |
+| Frontend data/forms | TanStack Query v5 (React Query), `react-hook-form` + `@hookform/resolvers` + `zod` |
+| Frontend state | React component state (+ `localStorage` for POS held sales and barcode mode), `axios` for HTTP |
+| Frontend extras | `date-fns` (date formatting), `lucide-react` (icons), `sonner` (toasts). There are no charts yet |
+| Installed but not imported by app code | `@base-ui/react`, `zustand`, `@tanstack/react-table`, `react-day-picker`, `class-variance-authority` — don't reach for these when adding UI |
 | Backend framework | Node.js + Express 5, TypeScript (ESM, `module: nodenext`) |
 | Backend runtime | `tsx watch` in dev, compiled `tsc` output (`dist/`) in prod |
 | Database | PostgreSQL via **Prisma ORM 7**, using the `@prisma/adapter-pg` driver adapter (Prisma 7 dropped the bundled query-engine binary for SQL databases — the adapter is mandatory, not optional) |
-| Local dev database | Either a real local PostgreSQL install (this machine: PostgreSQL 18 as a Windows service on port 5432, database `posdb`, managed via pgAdmin) **or** Prisma's self-contained local dev-proxy (`prisma dev`) — both work unchanged, see Environment variables below |
+| Local dev database | Either a real local PostgreSQL install **or** Prisma's self-contained local dev-proxy (`prisma dev`) — both work unchanged. `backend/.env` decides which; on this machine it pointed at the dev-proxy when checked on 2026-12-04. See Environment variables below |
 | Auth | JWT (`jsonwebtoken`) in an httpOnly cookie (`pos_token`), `bcrypt` for password hashing, verified server-side on every request |
 | Image storage | Cloudinary (`cloudinary` SDK), uploads staged via `multer` |
 | PDF/Excel export | `pdfkit` (hand-rolled table layout — no table plugin exists for it), `exceljs` |
@@ -58,7 +59,7 @@ they drift.
 | Logging | `pino` (+ `pino-pretty` in dev), `morgan` for HTTP access logs |
 | Security/ops middleware | `helmet`, `cors`, `cookie-parser`, `express-rate-limit` |
 | Backend dev tooling | `eslint`, `prettier`, `nodemon`, `concurrently` (runs `prisma dev` + API together via `npm run dev:all` — only relevant if using the dev-proxy option, not a real local Postgres) |
-| Frontend dev tooling | `eslint` (`eslint-config-next`), `shadcn` CLI (`components.json`) |
+| Frontend dev tooling | `eslint` (`eslint-config-next`) |
 
 Exact versions live in `backend/package.json` and `frontend/package.json` —
 check those before assuming a version-specific API.
@@ -69,8 +70,8 @@ check those before assuming a version-specific API.
 
 **Backend** (`cd backend`):
 ```bash
-# If using a real local Postgres install (this machine's setup — Postgres runs
-# as a background service, nothing to start manually), skip straight to:
+# If using a real local Postgres install (runs as a background service,
+# nothing to start manually), skip straight to:
 npm run dev                 # tsx watch — API on http://localhost:4000
 
 # If using Prisma's local dev-proxy instead (no local Postgres install):
@@ -89,11 +90,12 @@ npm run prisma:migrate                 # apply a new migration (prisma migrate d
 npm run prisma:seed                     # permissions, roles, expense categories, admin user
 npm run prisma:studio                    # Prisma Studio GUI
 ```
-Backend tests: `npm test` (`vitest run`) / `npm run test:watch`. So far this is one
-suite, `backend/tests/tenant-isolation.test.ts` — boots the real Express app
+Backend tests: `npm test` (`vitest run`) / `npm run test:watch`. Two suites:
+`backend/tests/tenant-isolation.test.ts` — boots the real Express app
 (`createApp()`) via `supertest`, creates two isolated shops, and asserts Shop B can
-never read/list/update Shop A's data (404, not a leak). Needs a real Postgres
-connection: `TEST_DATABASE_URL` if set, else falls back to `DIRECT_DATABASE_URL`
+never read/list/update Shop A's data (404, not a leak) — and
+`backend/tests/operational-access.test.ts` (subscription-status write blocking).
+They need a real Postgres connection: `TEST_DATABASE_URL` if set, else falls back to `DIRECT_DATABASE_URL`
 (safe against the shared dev DB — every row is randomly suffixed and cleaned up in
 `afterAll`, just not parallel-safe, hence `vitest.config.ts`'s `fileParallelism:
 false`). No single-test-file command beyond vitest's own CLI filtering
@@ -107,8 +109,9 @@ npm run start
 npm run lint
 ```
 
-Seeded login after `prisma:seed`: `admin` / `Abc@1234` (seed script warns to
-change it immediately; this is the value of `SEED_ADMIN_PASSWORD` in
+Seeded logins after `prisma:seed`: shop `admin` / `Admin@12345`, Platform Admin
+`platformadmin` / `Platform@12345` (seed script warns to change them
+immediately; the first is the value of `SEED_ADMIN_PASSWORD` in
 `backend/prisma/seed.ts` — it only auto-creates the user, so changing that
 constant after the user already exists in your DB requires updating the
 existing row separately, the seed script skips existing users).
@@ -137,22 +140,26 @@ pos/
 │       │   ├── utils/              # apiResponse, auditLog, code (SKU/invoice#), duration, jwt, name, pagination, password, paymentMethod, token, userDisplay
 │       │   └── types/               # express.d.ts (augments Request with `user`/`validatedQuery`), api-response.types.ts
 │       ├── routes/index.ts        # Mounts every module's router under /api/v1
-│       └── modules/                # One folder per business domain (27 modules — see API Reference below)
+│       └── modules/                # One folder per business domain (33 modules — see API Reference below)
 ├── frontend/
 │   ├── app/
-│   │   ├── login/, forgot-password/, reset-password/   # Public auth pages
+│   │   ├── login/, register/, forgot-password/, reset-password/   # Public auth pages
 │   │   ├── print/sales/[id]/, print/repairs/[id]/        # Standalone chrome-free print views
-│   │   └── dashboard/              # Everything behind auth — one folder per feature
+│   │   ├── admin/                  # Platform Admin: login/ (public) + (protected)/
+│   │   ├── dashboard/              # Shop area behind auth — one folder per feature
+│   │   ├── providers.tsx           # MantineProvider, React Query client, sonner Toaster
+│   │   └── globals.css             # Mantine styles first, then Tailwind
 │   ├── components/
-│   │   ├── ui/                     # Base UI–backed primitives (button, dialog, select, table, sidebar, …)
-│   │   ├── layout/                 # app-sidebar.tsx, dashboard-header.tsx
+│   │   ├── layout/                 # sidebar-shell.tsx, app-sidebar.tsx, admin-sidebar.tsx, dashboard-header.tsx
 │   │   └── *.tsx                   # Shared feature components (see Frontend section below)
 │   ├── lib/
 │   │   ├── api-client.ts           # axios instance (withCredentials, base URL)
-│   │   ├── api/                    # One file per backend module — typed fetch functions (27 files)
-│   │   ├── select-items.ts         # Static label maps for Base UI `<Select items={...}>`
+│   │   ├── api/                    # One file per area — typed fetch functions
+│   │   ├── theme.ts                # Mantine theme + status → color maps
+│   │   ├── select-items.ts         # Static value → label maps for dropdowns
 │   │   └── utils.ts
-│   ├── hooks/                       # use-current-user.ts, use-mobile.ts
+│   ├── hooks/                       # use-current-user.ts
+│   ├── next.config.ts               # allowedDevOrigins + /api rewrite for deployments
 │   └── proxy.ts                     # Route protection (Next.js 16's renamed middleware.ts)
 ├── PROJECT_DOCUMENTATION.md
 ├── HOW_IT_WORKS.md
@@ -161,7 +168,7 @@ pos/
 
 ### Backend module anatomy
 
-Every one of the 27 backend modules under `backend/src/modules/<name>/`
+Every one of the 33 backend modules under `backend/src/modules/<name>/`
 follows the same shape (validation.ts is omitted only where a module has no
 body/query to validate, e.g. `permissions`, `dashboard`):
 
@@ -623,15 +630,18 @@ payment-method split.
 **Print (chrome-free, outside `/dashboard`)**: `/print/sales/[id]`, `/print/repairs/[id]`
 **Platform Admin** (`shopId: null`, own layout/sidebar — `components/tenant-redirect-guard.tsx`
 bounces a shop user out of these and a Platform Admin out of `/dashboard`):
-`/admin` (dashboard — stat tiles + recent shops), `/admin/shops`, `/admin/shops/new`,
-`/admin/shops/[id]`, `/admin/subscription-plans`, `/admin/reports`
+`/admin/login` (public, separate from the shop `/login`; no "Register Shop" link),
+`/admin` (redirects to `/admin/dashboard`), `/admin/dashboard` (stat tiles + recent
+shops), `/admin/shops`, `/admin/shops/new`, `/admin/shops/[id]`,
+`/admin/subscription-plans`, `/admin/reports`
 
 **Authenticated**, under `/dashboard`:
 
 | Route | Purpose |
 |---|---|
 | `/dashboard` | Landing page — stat tiles + recent sales/purchases, auto-refreshes every 60s |
-| `/dashboard/pos` | Point-of-sale screen (product search, cart, checkout) |
+| `/dashboard/pos` | Point-of-sale screen (search/barcode mode, cart with per-item and whole-cart discount, quick-add customer, split payment, held sales) |
+| `/dashboard/sales-returns`, `/purchase-returns` | Return lists; sales returns can be started by picking a sale |
 | `/dashboard/subscription` | Trial/plan status (multi-tenancy) |
 | `/dashboard/sales`, `/sales/[id]` | Sales list + detail (payment recording, cancel, return) |
 | `/dashboard/purchases`, `/purchases/new`, `/purchases/[id]` | Purchase list, create, detail (edit, return) |
@@ -650,53 +660,79 @@ Each of the above has a `layout.tsx` guard (`<RequirePermission>`) matching
 its backend route's permission — a UX layer only; the backend remains the
 real security boundary.
 
-### `lib/api/*.ts` — one typed fetch-function file per backend module
+### `lib/api/*.ts` — one typed fetch-function file per area
 
-`audit-logs, auth, brands, cash-drawer, categories, customers, dashboard,
-employees, expenses, export, inventory, payments, permissions,
-product-models, products, purchase-returns, purchases, repairs, reports,
-roles, sales-returns, sales, settings, suppliers, uploads, users,
-warranties` — all built on `lib/api-client.ts` (axios, `withCredentials:
-true`, so the httpOnly cookie rides along automatically).
+`admin-dashboard, admin-reports, audit-logs, auth, brands, cash-drawer,
+categories, customers, dashboard, employees, expenses, export, inventory,
+payments, permissions, product-models, products, purchase-returns, purchases,
+registration, repairs, reports, roles, sales-returns, sales, settings, shops,
+subscription, subscription-plans, suppliers, uploads, users, warranties` — all
+built on `lib/api-client.ts` (axios, `withCredentials: true`, so the httpOnly
+cookie rides along automatically).
 
 ### Shared components (`components/*.tsx`)
 
-- `image-upload-field.tsx` — thumbnail + Upload/Replace/Remove; backed by a
-  *live* per-entity query (not the possibly-stale prop from the parent list),
-  used identically for Employee photos, Customer attachments, Repair photos.
-- `export-menu.tsx` — PDF/Excel/CSV dropdown, reused on every report card.
-- `confirm-dialog.tsx` — shared yes/no confirmation for delete actions.
-- `pagination-controls.tsx` — "Showing X–Y of Z" + Prev/Next, wired into
-  every paginated list page (Roles is deliberately unpaginated — backend
-  `listRoles()` returns a flat array by design).
-- `stat-tile.tsx` — dashboard/report KPI tile; carries status via a
-  text-token color + icon, never color alone.
-- `status-badge.tsx`, `change-password-dialog.tsx`, `require-permission.tsx`,
-  `login-form.tsx`, `forgot-password-form.tsx`, `reset-password-form.tsx`.
-- `components/ui/` — Base UI–backed primitives: alert, avatar, badge, button,
-  calendar, card, checkbox, dialog, dropdown-menu, input, select, separator,
-  sheet, sidebar, skeleton, table, tabs, textarea, tooltip.
-- `components/layout/` — `app-sidebar.tsx` (filters nav items against the
-  current user's `permissions[]`), `dashboard-header.tsx`.
+All built on Mantine. A typical list page is `PageHeader` + `Paper` +
+`DataTable` + `PaginationControls`, with `ActionMenu` per row and
+`ConfirmModal` for destructive actions — follow that shape for new screens
+(reference: `app/dashboard/expenses/page.tsx`).
+
+- `auth-shell.tsx` — split layout for every sign-in, sign-up and password page.
+- `brand.tsx` (logo + name), `welcome-banner.tsx` (both dashboards).
+- `page-header.tsx` — title, description, action buttons.
+- `data-table.tsx` — column-config table with loading skeleton and empty state.
+- `pagination-controls.tsx` — "Showing X–Y of Z" + Prev/Next (Roles is
+  deliberately unpaginated — backend `listRoles()` returns a flat array).
+- `action-menu.tsx` — per-row "⋯" menu.
+- `confirm-modal.tsx` — confirmation that explains the consequence; accepts
+  extra fields as children. `confirm-dialog.tsx` is a simpler older variant.
+- `currency-display.tsx` — `CurrencyDisplay` / `MoneyText` money formatting.
+- `status-badge.tsx` (colors from `lib/theme.ts`), `shop-status-badge.tsx`.
+- `stat-card.tsx`, `stat-tile.tsx` — KPI tiles; status is never color alone.
+- `image-upload-field.tsx` — thumbnail + Upload/Replace/Remove, used for
+  Employee photos, Customer attachments, Repair photos and the shop logo.
+  Product photos have an upload endpoint but **no screen uses it**.
+- `export-menu.tsx` — PDF/Excel/CSV dropdown on the report cards.
+- `require-permission.tsx`, `tenant-redirect-guard.tsx`, `trial-status.tsx`,
+  `change-password-dialog.tsx`, `login-form.tsx` (`variant="shop"|"platform"`),
+  `register-shop-form.tsx`, `forgot-password-form.tsx`,
+  `reset-password-form.tsx`.
+- `components/layout/` — `sidebar-shell.tsx` (the dark side menu and its links),
+  `app-sidebar.tsx` (filters nav items against the current user's
+  `permissions[]`), `admin-sidebar.tsx`, `dashboard-header.tsx`.
+
+**Styling rules**: colors are named by role in `lib/theme.ts` (`brand`, `teal`,
+`gray`, `green`, `yellow`, `red`, `blue`) — use those names, don't write hex
+values in components. Shadows, the brand backdrop (`app-bg-brand`), side-menu
+and sign-in classes live in `app/globals.css`.
 
 ### Conventions
 
 - **Data fetching**: every list/detail page uses `useQuery`; every write uses
   `useMutation` + `queryClient.invalidateQueries` on success + a `sonner`
   toast.
-- **Form dialogs use the "key-based remount" pattern**, not a
-  `reset()`-in-`useEffect`. A dialog's inner body is only mounted while
-  `open` is true, keyed on the entity's id (`key={entity?.id ?? "new"}`),
-  with `defaultValues` computed directly from props. This is a deliberate
-  fix for a real bug class: an earlier `useEffect(() => { if (open)
-  reset(...) }, [open, entity, reset])` re-fired *after* the dialog was
-  already open whenever a dependency (e.g. a `Map` derived from an async
-  query) recomputed — wiping fields the user had already typed.
-- **Base UI `<Select>` needs an `items` prop** (a `{value: label}` map)
-  whenever it has a pre-filled/default value — without it, the trigger shows
-  the raw value (a UUID, an enum constant) instead of the label until the
-  dropdown is opened once. Static maps live in `lib/select-items.ts`; dynamic
-  ones are `useMemo`-derived from fetched data.
+- **New form dialogs should use the "key-based remount" pattern**: the inner
+  body is only mounted while `open` is true, keyed on the entity's id
+  (`key={entity?.id ?? "new"}`), with `defaultValues` computed from props.
+  Used by the employee, expense, user, subscription-plan, product and purchase
+  edit dialogs. It avoids a real bug class where `reset()` in a `useEffect`
+  re-fires while the dialog is open and wipes typed fields.
+  **When the record comes from a live query** (product, purchase edit) also pass
+  `values` with `resetOptions: { keepDirtyValues: true }`, and give every
+  `setValue` from a control `{ shouldDirty: true }` (BUG-014).
+  The brand, category, customer, inventory adjustment, product model, quick-add
+  customer, role and supplier dialogs still use `reset()` in `useEffect`; that
+  is only safe while the effect's dependencies stay stable.
+- **Browser-side data is per account**: call `queryClient.clear()` whenever the
+  signed-in account changes, and put the shop id in any `localStorage` key that
+  holds shop data (see `app/dashboard/pos/held-sales.ts`, BUG-013).
+- **Never set `z-index` on `.mantine-Modal-overlay`/`-content`** — it puts the
+  overlay on top of the window and every click closes it (BUG-012).
+- **POS keyboard shortcuts** must ignore presses meant for fields, buttons,
+  windows and menus, and checkout is locked while submitting (BUG-015).
+- **Mantine `<Select>`** takes `data={[{ value, label }]}` and is wired to
+  `react-hook-form` with `watch()`/`setValue()` or `Controller`. Static maps
+  live in `lib/select-items.ts`; dynamic lists are `useMemo`-derived.
 - **`react-hook-form`'s `watch()`** triggers a harmless React Compiler
   warning ("incompatible library") — expected and ignored throughout.
 
@@ -709,7 +745,7 @@ true`, so the httpOnly cookie rides along automatically).
 `DATABASE_URL`/`DIRECT_DATABASE_URL` — two ways to fill these in, both work
 unchanged with the rest of the stack:
 ```
-# Option A — real local Postgres (this machine: Postgres 18 service, port 5432, db "posdb")
+# Option A — real local Postgres (e.g. a Windows service on port 5432, db "posdb")
 DATABASE_URL="postgresql://postgres:<password>@localhost:5432/posdb"
 DIRECT_DATABASE_URL="postgresql://postgres:<password>@localhost:5432/posdb"
 
@@ -735,12 +771,15 @@ SMTP_PASS=...              # Gmail App Password (16 chars), NOT the account pass
 SMTP_FROM=...
 ```
 
-**Frontend** (`frontend/.env.local`, optional — only needed to reach the
-backend by something other than `localhost`):
+**Frontend** (`frontend/.env.local`, optional — only needed when the backend
+is hosted separately from the frontend, i.e. a deployment):
 ```
-NEXT_PUBLIC_API_URL=http://192.168.100.3:4000   # this machine's LAN IP; see gotcha below
+NEXT_PUBLIC_API_URL=https://<backend-host>   # leave unset for local/LAN use; see gotcha below
 ```
-Falls back to `http://localhost:4000` (see `lib/api-client.ts`) if unset.
+If unset, the browser calls port 4000 on whatever host served the page (see
+`lib/api-client.ts`). If set, the browser calls its own origin at `/api/v1/...`
+and the rewrite in `next.config.ts` forwards it to that URL, which keeps the
+login cookie first-party.
 
 ---
 
@@ -784,8 +823,11 @@ Falls back to `http://localhost:4000` (see `lib/api-client.ts`) if unset.
   `paymentType`. Don't try to add a `@relation` to it; join manually by type.
 - **Photo upload requires the parent record to already exist** — you can't
   attach a photo while still filling out an "Add Employee"/"Add Customer"
-  form; save first, then edit to add a photo (same limitation Product photo
-  upload has always had).
+  form; save first, then edit to add a photo.
+- **Deploying does not apply database migrations.** The backend runs on Vercel
+  as a serverless function (`backend/vercel.json`, `backend/api/index.ts`) and
+  its build is only `prisma generate` + `tsc`. Run `prisma migrate deploy`
+  against the production database yourself when a change includes a migration.
 - **Opening the app via a LAN IP (e.g. `http://192.168.x.x:3000`) instead of
   `localhost` needs two things updated together, or you get either a wall
   of 403s on every `_next` chunk, or a CORS-blocked login call**: (1)

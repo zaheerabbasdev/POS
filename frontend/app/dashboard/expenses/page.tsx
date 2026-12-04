@@ -66,7 +66,7 @@ export default function ExpensesPage() {
         title="Expenses"
         description="Record and track business expenses by category."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Expense
           </Button>
         }

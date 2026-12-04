@@ -8,7 +8,6 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import {
   Stack,
-  Card,
   Text,
   Button,
   TextInput,
@@ -16,6 +15,7 @@ import {
   Anchor,
 } from "@mantine/core";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 import { forgotPassword } from "@/lib/api/auth";
 import { getApiErrorMessage } from "@/lib/api-client";
 
@@ -45,13 +45,16 @@ export function ForgotPasswordForm() {
   });
 
   return (
-    <Card shadow="sm" radius="md" withBorder p="xl" w="100%" maw={400}>
+    <AuthShell
+      title="Forgot password"
+      subtitle="Enter your account email and a reset link will be sent to you."
+      footer={
+        <Anchor component={Link} href="/login" fw={600} inherit>
+          Back to sign in
+        </Anchor>
+      }
+    >
       <Stack gap="md">
-        <Stack gap={0}>
-          <Text fw={700} size="xl">Forgot password</Text>
-          <Text size="sm" c="dimmed">Enter your account email and a reset link will be sent to you.</Text>
-        </Stack>
-
         {submitted ? (
           <Alert icon={<CheckCircle2 size={16} />} color="teal" variant="light">
             If an account with that email exists, a password reset link has been sent. It expires in 1 hour.
@@ -80,19 +83,14 @@ export function ForgotPasswordForm() {
                 error={errors.email?.message}
               />
 
-              <Button type="submit" color="indigo" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+              <Button type="submit" color="brand" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
                 Send reset link
               </Button>
             </Stack>
           </form>
         )}
 
-        <Text size="sm" ta="center" c="dimmed" mt="xs">
-          <Anchor component={Link} href="/login" c="dimmed">
-            Back to sign in
-          </Anchor>
-        </Text>
       </Stack>
-    </Card>
+    </AuthShell>
   );
 }

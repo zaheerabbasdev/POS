@@ -64,7 +64,7 @@ export default function CategoriesPage() {
         title="Categories"
         description="Organize products into categories."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Category
           </Button>
         }

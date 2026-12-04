@@ -28,20 +28,9 @@ import { fetchCustomers, type Customer } from "@/lib/api/customers";
 import { createSale } from "@/lib/api/sales";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { PAYMENT_METHOD_ITEMS } from "@/lib/select-items";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { QuickAddCustomerDialog } from "./quick-add-customer-dialog";
-
-interface CartLine {
-  key: string;
-  productId: string;
-  name: string;
-  sku: string;
-  tracksImei: boolean;
-  price: number;
-  quantity: number;
-  discount: number;
-  imei: string;
-  maxStock: number;
-}
+import { useHeldSales, type CartLine, type HeldSale } from "./held-sales";
 
 interface PaymentRow {
   id: string;
@@ -49,16 +38,6 @@ interface PaymentRow {
   amount: string;
 }
 
-interface HeldSale {
-  id: string;
-  savedAt: string;
-  label: string;
-  cart: CartLine[];
-  customerId: string;
-  discount: string;
-}
-
-const HELD_SALES_KEY = "pos-held-sales";
 const BARCODE_MODE_KEY = "pos-barcode-mode";
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -68,23 +47,6 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
     return () => clearTimeout(timer);
   }, [value, delayMs]);
   return debounced;
-}
-
-function loadHeldSales(): HeldSale[] {
-  try {
-    const raw = localStorage.getItem(HELD_SALES_KEY);
-    return raw ? (JSON.parse(raw) as HeldSale[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveHeldSales(sales: HeldSale[]): void {
-  try {
-    localStorage.setItem(HELD_SALES_KEY, JSON.stringify(sales));
-  } catch {
-    // Storage disabled/full
-  }
 }
 
 export default function PosPage() {
@@ -107,7 +69,8 @@ export default function PosPage() {
   const [barcodeMode, setBarcodeMode] = useState(
     () => typeof window !== "undefined" && localStorage.getItem(BARCODE_MODE_KEY) === "true",
   );
-  const [heldSales, setHeldSales] = useState<HeldSale[]>(() => (typeof window === "undefined" ? [] : loadHeldSales()));
+  const { data: currentUser } = useCurrentUser();
+  const [heldSales, updateHeldSales] = useHeldSales(currentUser?.shopId);
 
   const { data: searchResults } = useQuery({
     queryKey: ["products", "pos-search", debouncedSearch],
@@ -283,9 +246,7 @@ export default function PosPage() {
       customerId,
       discount,
     };
-    const next = [held, ...heldSales];
-    setHeldSales(next);
-    saveHeldSales(next);
+    updateHeldSales([held, ...heldSales]);
     clearSale();
     toast.success('Sale held — resume it anytime from "Held Sales".');
   };
@@ -297,18 +258,19 @@ export default function PosPage() {
     setCustomerId(held.customerId);
     setCustomerName(held.label);
     setDiscount(held.discount);
-    const next = heldSales.filter((h) => h.id !== id);
-    setHeldSales(next);
-    saveHeldSales(next);
+    updateHeldSales(heldSales.filter((h) => h.id !== id));
     toast.success("Held sale resumed.");
   };
 
   const cancelHeldSale = (id: string) => {
-    const next = heldSales.filter((h) => h.id !== id);
-    setHeldSales(next);
-    saveHeldSales(next);
+    updateHeldSales(heldSales.filter((h) => h.id !== id));
     toast.info("Held sale discarded.");
   };
+
+  // Locks checkout from the first submit until it fails, so a second Enter or
+  // click can't record the same cart again (BUG-015). It deliberately stays
+  // locked after success, while the app moves to the sale's page.
+  const submittedRef = useRef(false);
 
   const mutation = useMutation({
     mutationFn: createSale,
@@ -324,10 +286,14 @@ export default function PosPage() {
       window.open(`/print/sales/${sale.id}`, "_blank");
       router.push(`/dashboard/sales/${sale.id}`);
     },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
+    onError: (error) => {
+      submittedRef.current = false;
+      toast.error(getApiErrorMessage(error));
+    },
   });
 
   const handleCompleteSale = () => {
+    if (submittedRef.current) return;
     if (cart.length === 0) {
       toast.error("Add at least one item to the cart.");
       return;
@@ -346,6 +312,7 @@ export default function PosPage() {
       .filter((p) => Number(p.amount) > 0)
       .map((p) => ({ method: p.method, paidAmount: Number(p.amount) }));
 
+    submittedRef.current = true;
     mutation.mutate({
       customerId: customerId || undefined,
       items: cart.map((line) => ({
@@ -362,10 +329,15 @@ export default function PosPage() {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      if (e.repeat) return;
       const target = e.target as HTMLElement;
-      const isTyping = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
-      if (isTyping) return;
+      // Not a shortcut when the key press is meant for something else: typing,
+      // or anything to do with an open window or menu (BUG-015).
+      if (target.isContentEditable || target.closest("input, textarea, [role='dialog'], [role='menu']")) return;
+      if (document.querySelector("[role='dialog'], [role='menu']")) return;
       if (e.key === "Enter") {
+        // On a focused button or link, Enter presses that control and nothing else.
+        if (target.closest("button, a")) return;
         e.preventDefault();
         handleCompleteSale();
       } else if (e.key === "Escape" && cart.length > 0) {
@@ -391,7 +363,7 @@ export default function PosPage() {
             <Menu.Target>
               <Button variant="default" leftSection={<Clock size={16} />}>
                 Held Sales
-                {heldSales.length > 0 ? <Badge ml="xs" size="sm" color="indigo">{heldSales.length}</Badge> : null}
+                {heldSales.length > 0 ? <Badge ml="xs" size="sm" color="brand">{heldSales.length}</Badge> : null}
               </Button>
             </Menu.Target>
 
@@ -414,7 +386,7 @@ export default function PosPage() {
                       <Group gap="xs" grow>
                         <Button
                           size="xs"
-                          color="indigo"
+                          color="brand"
                           onClick={() => proceedHeldSale(held.id)}
                           leftSection={<Check size={14} />}
                         >
@@ -630,7 +602,7 @@ export default function PosPage() {
                 <Text size="sm" fw={500}>Customer</Text>
                 <UnstyledButton
                   onClick={() => setQuickAddCustomerOpen(true)}
-                  style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--mantine-color-indigo-6)" }}
+                  style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--mantine-color-brand-6)" }}
                 >
                   <UserPlus size={14} /> <Text td="underline">Add New Customer</Text>
                 </UnstyledButton>
@@ -672,7 +644,7 @@ export default function PosPage() {
                 <Text size="sm" fw={500}>Payment</Text>
                 <UnstyledButton
                   onClick={addPaymentRow}
-                  style={{ fontSize: "12px", color: "var(--mantine-color-indigo-6)", textDecoration: "underline" }}
+                  style={{ fontSize: "12px", color: "var(--mantine-color-brand-6)", textDecoration: "underline" }}
                 >
                   + Split payment
                 </UnstyledButton>
@@ -719,7 +691,7 @@ export default function PosPage() {
 
             <Button
               size="lg"
-              color="indigo"
+              color="brand"
               fullWidth
               leftSection={<Plus size={18} />}
               disabled={mutation.isPending}

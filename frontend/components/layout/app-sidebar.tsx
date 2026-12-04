@@ -1,26 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import {
-  NavLink,
-  ScrollArea,
-  Stack,
-  Text,
-  Box,
-  Divider,
-  Tooltip,
-  UnstyledButton,
-  Group,
-  ThemeIcon,
-  rem,
-} from "@mantine/core";
+import { Box, UnstyledButton } from "@mantine/core";
 import {
   LayoutDashboard,
   Package,
   Smartphone,
-  Store,
   Tags,
   LayoutGrid,
   Warehouse,
@@ -48,7 +34,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { fetchSettings } from "@/lib/api/settings";
-import classes from "./app-sidebar.module.css";
+import { SidebarLink, SidebarShell } from "./sidebar-shell";
 
 // ─── Nav data (mirrors backend requirePermission exactly) ─────────────────────
 
@@ -110,10 +96,7 @@ const NAV_GROUPS = [
   { label: "Administration", items: ADMIN_NAV_ITEMS,       flat: false },
 ];
 
-// ─── Sidebar widths ───────────────────────────────────────────────────────────
-
-export const NAVBAR_WIDTH      = 240;
-export const NAVBAR_WIDTH_SM   = 60;   // collapsed (icon-only)
+export { NAVBAR_WIDTH, NAVBAR_WIDTH_SM } from "./sidebar-shell";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -140,104 +123,36 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
     ),
   })).filter((g) => g.items.length > 0);
 
-  // Track open collapsible group
-  const activeGroupLabel = visibleGroups.find(
-    (g) => !g.flat && g.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)),
-  )?.label;
-  const [openGroup, setOpenGroup] = useState<string | null>(activeGroupLabel ?? null);
+  // "/dashboard" prefixes every page, so it only counts on an exact match.
+  const isActive = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // Track open collapsible group
+  const activeGroupLabel = visibleGroups.find((g) => !g.flat && g.items.some((item) => isActive(item.href)))?.label;
+  // Until the user opens or closes a group, show the one holding the current page.
+  // (Derived, because the permitted groups are only known once the user has loaded.)
+  const [chosenGroup, setOpenGroup] = useState<string | null | undefined>(undefined);
+  const openGroup = chosenGroup === undefined ? (activeGroupLabel ?? null) : chosenGroup;
 
   return (
-    <Box
-      component="nav"
-      style={{
-        width: collapsed ? NAVBAR_WIDTH_SM : NAVBAR_WIDTH,
-        minWidth: collapsed ? NAVBAR_WIDTH_SM : NAVBAR_WIDTH,
-        height: "100vh",
-        position: "sticky",
-        top: 0,
-        display: "flex",
-        flexDirection: "column",
-        borderRight: "1px solid var(--mantine-color-gray-2)",
-        backgroundColor: "var(--mantine-color-body)",
-        transition: "width 200ms ease, min-width 200ms ease",
-        flexShrink: 0,
-        zIndex: 100,
-        overflow: "hidden",
-      }}
+    <SidebarShell
+      collapsed={collapsed}
+      href="/dashboard"
+      title={settings?.shop_name || "Mobile Shop POS"}
+      subtitle="Point of Sale"
+      icon={Smartphone}
+      logoUrl={settings?.shop_logo}
     >
-      {/* ─ Brand header ─────────────────────────────────────────────────────── */}
-      <Box
-        component={Link}
-        href="/dashboard"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.75rem",
-          padding: collapsed ? "1rem 0" : "1rem 1rem",
-          justifyContent: collapsed ? "center" : "flex-start",
-          textDecoration: "none",
-          borderBottom: "1px solid var(--mantine-color-gray-2)",
-          flexShrink: 0,
-          minHeight: 64,
-        }}
-      >
-        {/* Logo / icon */}
-        <Box
-          style={{
-            width: 36,
-            height: 36,
-            minWidth: 36,
-            borderRadius: 8,
-            backgroundColor: "var(--mantine-color-indigo-6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            overflow: "hidden",
-          }}
-        >
-          {settings?.shop_logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={settings.shop_logo}
-              alt=""
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <Store size={18} color="white" />
-          )}
-        </Box>
-
-        {/* Shop name — hidden when collapsed */}
-        {!collapsed && (
-          <Box style={{ overflow: "hidden" }}>
-            <Text fw={600} size="sm" lh={1.2} truncate>
-              {settings?.shop_name || "Mobile Shop POS"}
-            </Text>
-            <Text size="xs" c="dimmed" lh={1.2}>
-              Point of Sale
-            </Text>
-          </Box>
-        )}
-      </Box>
-
-      {/* ─ Navigation ───────────────────────────────────────────────────────── */}
-      <ScrollArea style={{ flex: 1 }} scrollbarSize={4}>
-        <Stack gap={0} p={collapsed ? "xs" : "xs"} pt="sm">
-          {visibleGroups.map((group) => (
-            <NavGroup
-              key={group.label}
-              group={group}
-              collapsed={collapsed}
-              isActive={isActive}
-              open={openGroup === group.label}
-              onOpenChange={(open) => setOpenGroup(open ? group.label : null)}
-            />
-          ))}
-        </Stack>
-      </ScrollArea>
-    </Box>
+      {visibleGroups.map((group) => (
+        <NavGroup
+          key={group.label}
+          group={group}
+          collapsed={collapsed}
+          isActive={isActive}
+          open={openGroup === group.label}
+          onOpenChange={(open) => setOpenGroup(open ? group.label : null)}
+        />
+      ))}
+    </SidebarShell>
   );
 }
 
@@ -256,140 +171,40 @@ function NavGroup({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  if (group.flat) {
+  const links = group.items.map((item) => (
+    <SidebarLink
+      key={item.href}
+      href={item.href}
+      title={item.title}
+      icon={item.icon}
+      active={isActive(item.href)}
+      collapsed={collapsed}
+    />
+  ));
+
+  // Collapsed: icons only, with a thin rule between groups.
+  if (collapsed) {
     return (
-      <Stack gap={2}>
-        {!collapsed && (
-          <Text size="xs" fw={600} c="dimmed" tt="uppercase" lts="0.05em" px="xs" mt={4} mb={2}>
-            {group.label}
-          </Text>
-        )}
-        {collapsed && <Divider my={4} />}
-        {group.items.map((item) => (
-          <NavItem key={item.href} item={item} collapsed={collapsed} active={isActive(item.href)} />
-        ))}
-      </Stack>
+      <Box style={{ display: "flex", flexDirection: "column", gap: 4, paddingTop: 8, borderTop: "1px solid rgb(255 255 255 / 0.1)" }}>
+        {links}
+      </Box>
     );
   }
 
-  // Collapsible group
-  if (collapsed) {
-    // Collapsed: show group icon → tooltip with sub-items is impractical,
-    // so show all icons flat with a divider separator
-    return (
-      <Stack gap={2}>
-        <Divider my={4} />
-        {group.items.map((item) => (
-          <NavItem key={item.href} item={item} collapsed={collapsed} active={isActive(item.href)} />
-        ))}
-      </Stack>
-    );
+  if (group.flat) {
+    return <Box style={{ display: "flex", flexDirection: "column", gap: 4 }}>{links}</Box>;
   }
 
   return (
-    <Stack gap={2} mt={8}>
-      <UnstyledButton
-        onClick={() => onOpenChange(!open)}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "4px 8px",
-          borderRadius: 6,
-          cursor: "pointer",
-          userSelect: "none",
-        }}
-      >
-        <Text size="xs" fw={600} c="dimmed" tt="uppercase" lts="0.05em">
-          {group.label}
-        </Text>
+    <Box style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+      <UnstyledButton className="app-nav-group" onClick={() => onOpenChange(!open)} aria-expanded={open}>
+        {group.label}
         <ChevronRight
-          size={12}
-          style={{
-            color: "var(--mantine-color-gray-5)",
-            transform: open ? "rotate(90deg)" : "rotate(0deg)",
-            transition: "transform 150ms ease",
-          }}
+          size={13}
+          style={{ transform: open ? "rotate(90deg)" : "none", transition: "transform 150ms ease" }}
         />
       </UnstyledButton>
-
-      {open && (
-        <Stack gap={2}>
-          {group.items.map((item) => (
-            <NavItem key={item.href} item={item} collapsed={collapsed} active={isActive(item.href)} />
-          ))}
-        </Stack>
-      )}
-    </Stack>
-  );
-}
-
-// ─── NavItem ──────────────────────────────────────────────────────────────────
-
-function NavItem({
-  item,
-  collapsed,
-  active,
-}: {
-  item: NavItem;
-  collapsed: boolean;
-  active: boolean;
-}) {
-  const Icon = item.icon;
-
-  if (collapsed) {
-    return (
-      <Tooltip label={item.title} position="right" withArrow>
-        <UnstyledButton
-          component={Link}
-          href={item.href}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 36,
-            height: 36,
-            borderRadius: 6,
-            backgroundColor: active
-              ? "var(--mantine-color-indigo-0)"
-              : "transparent",
-            color: active
-              ? "var(--mantine-color-indigo-7)"
-              : "var(--mantine-color-gray-6)",
-            transition: "background-color 120ms ease, color 120ms ease",
-            margin: "0 auto",
-          }}
-        >
-          <Icon size={18} />
-        </UnstyledButton>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <NavLink
-      component={Link}
-      href={item.href}
-      label={item.title}
-      leftSection={<Icon size={16} />}
-      active={active}
-      styles={{
-        root: {
-          borderRadius: 6,
-          padding: "7px 10px",
-          fontWeight: active ? 500 : 400,
-          color: active ? "var(--mantine-color-indigo-7)" : "var(--mantine-color-gray-7)",
-          backgroundColor: active ? "var(--mantine-color-indigo-0)" : "transparent",
-          "&:hover": {
-            backgroundColor: active
-              ? "var(--mantine-color-indigo-1)"
-              : "var(--mantine-color-gray-0)",
-          },
-        },
-        label: {
-          fontSize: "0.875rem",
-        },
-      }}
-    />
+      {open ? links : null}
+    </Box>
   );
 }

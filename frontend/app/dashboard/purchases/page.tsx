@@ -42,7 +42,7 @@ export default function PurchasesPage() {
             component={Link}
             href="/dashboard/purchases/new"
             leftSection={<Plus size={16} />}
-            color="indigo"
+            color="brand"
           >
             New Purchase
           </Button>

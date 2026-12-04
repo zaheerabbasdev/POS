@@ -121,7 +121,7 @@ export default function CashDrawerPage() {
               disabled={!openingBalance || openMutation.isPending}
               onClick={() => openMutation.mutate()}
               loading={openMutation.isPending}
-              color="indigo"
+              color="brand"
             >
               Open Drawer
             </Button>

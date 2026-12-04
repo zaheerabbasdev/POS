@@ -49,7 +49,7 @@ export default function EmployeesPage() {
         title="Employees"
         description="Manage shop staff — technicians, cashiers, and other employees."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Employee
           </Button>
         }

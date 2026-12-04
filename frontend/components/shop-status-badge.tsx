@@ -2,7 +2,7 @@ import { Badge } from "@mantine/core";
 import type { ShopStatus } from "@/lib/api/shops";
 
 const VARIANTS: Record<ShopStatus, { label: string; color: string }> = {
-  TRIAL: { label: "Trial", color: "indigo" },
+  TRIAL: { label: "Trial", color: "blue" },
   ACTIVE: { label: "Active", color: "green" },
   EXPIRED: { label: "Expired", color: "red" },
   SUSPENDED: { label: "Suspended", color: "red" },

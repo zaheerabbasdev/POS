@@ -69,7 +69,7 @@ function ClaimDialogBody({ warranty, onOpenChange }: { warranty: Warranty; onOpe
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           Cancel
         </Button>
-        <Button disabled={!issue.trim() || mutation.isPending} loading={mutation.isPending} onClick={() => mutation.mutate()} color="indigo">
+        <Button disabled={!issue.trim() || mutation.isPending} loading={mutation.isPending} onClick={() => mutation.mutate()} color="brand">
           Submit Claim
         </Button>
       </Group>

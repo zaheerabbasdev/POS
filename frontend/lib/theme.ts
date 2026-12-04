@@ -1,276 +1,127 @@
-import { createTheme, type MantineThemeOverride } from "@mantine/core";
+import { createTheme, type MantineColorsTuple, type MantineThemeOverride } from "@mantine/core";
 
 /**
  * Central Mantine theme for Mobile Shop POS.
  *
- * Design principles:
- * - Indigo as the primary brand color — professional SaaS blue-violet
- * - Inter typeface — clean, highly legible for business dashboards
- * - Moderate border radius — neither boxy nor excessively rounded
- * - Subtle shadows — feels solid, not flat or floating
- * - Consistent component sizing throughout the application
+ * The look follows the Doctor Appointment System (MediCare): deep navy primary,
+ * teal accent, pale blue-grey page, large rounded white cards. Each scale below
+ * runs from step 50 (index 0) to step 900 (index 9); index 6 is the base colour.
+ * Colours are named by role — change them here, not in components.
  */
+const brand: MantineColorsTuple = ["#EEF5FC", "#DAEAF8", "#AFD0F0", "#7AB1E7", "#3186DA", "#1D5F9F", "#123B63", "#0E2E4D", "#0C263F", "#091D32"];
+const teal: MantineColorsTuple = ["#F1FDFD", "#E0FBFA", "#BBF6F4", "#8DF0ED", "#4FE8E2", "#1DD9D3", "#16A6A1", "#11817E", "#0E6A67", "#0B5351"];
+const gray: MantineColorsTuple = ["#F4F8FB", "#E8F0F5", "#DCE7EF", "#CFDAE2", "#BFCBD4", "#8E979F", "#5E6B76", "#495764", "#374755", "#263746"];
+const green: MantineColorsTuple = ["#F1FDF5", "#E0FBEA", "#BAF6D0", "#8CF0B1", "#4DE786", "#1DD761", "#16A34A", "#117F3A", "#0E682F", "#0B5225"];
+const amber: MantineColorsTuple = ["#FEF8EE", "#FDEED3", "#FBDCA7", "#F9C976", "#F7B13C", "#F59E0B", "#D38809", "#9D6506", "#855505", "#6C4604"];
+const red: MantineColorsTuple = ["#FDF4F4", "#FBE7E7", "#F7CBCB", "#F1A8A8", "#E97878", "#E24D4D", "#DC2626", "#AD1C1C", "#8E1717", "#6F1212"];
+const blue: MantineColorsTuple = ["#F4F7FE", "#E7EEFD", "#CBDAFA", "#A8C1F7", "#789EF3", "#4C7FEF", "#2563EB", "#1249C2", "#0F3C9F", "#0B2F7D"];
+
+const BODY_FONT = "var(--font-inter), 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const DISPLAY_FONT = "var(--font-display), 'Plus Jakarta Sans', var(--font-inter), ui-sans-serif, system-ui, sans-serif";
+
+const fieldDefaults = { defaultProps: { radius: "md", size: "sm" } };
+
 export const theme: MantineThemeOverride = createTheme({
   // ─── Typography ───────────────────────────────────────────────────────────
-  fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontFamily: BODY_FONT,
   fontFamilyMonospace: "'Geist Mono', 'JetBrains Mono', 'Fira Code', monospace",
   headings: {
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    fontWeight: "600",
+    fontFamily: DISPLAY_FONT,
+    fontWeight: "700",
     sizes: {
-      h1: { fontSize: "1.75rem", lineHeight: "1.3" },
-      h2: { fontSize: "1.375rem", lineHeight: "1.35" },
+      h1: { fontSize: "1.75rem", lineHeight: "1.25", fontWeight: "800" },
+      h2: { fontSize: "1.5rem", lineHeight: "1.3", fontWeight: "800" },
       h3: { fontSize: "1.125rem", lineHeight: "1.4" },
-      h4: { fontSize: "1rem",     lineHeight: "1.4" },
+      h4: { fontSize: "1rem", lineHeight: "1.4" },
     },
   },
 
   // ─── Color System ─────────────────────────────────────────────────────────
-  primaryColor: "indigo",
-  primaryShade: { light: 6, dark: 5 },
-  colors: {
-    // Semantic color for success states
-    success: [
-      "#f0fdf4", "#dcfce7", "#bbf7d0", "#86efac",
-      "#4ade80", "#22c55e", "#16a34a", "#15803d",
-      "#166534", "#14532d",
-    ],
-  },
+  primaryColor: "brand",
+  primaryShade: 6,
+  black: "#263746",
+  colors: { brand, teal, gray, green, success: green, red, yellow: amber, orange: amber, blue },
 
   // ─── Shape ────────────────────────────────────────────────────────────────
-  defaultRadius: "sm",
-  radius: {
-    xs: "2px",
-    sm: "6px",
-    md: "8px",
-    lg: "12px",
-    xl: "16px",
-  },
+  defaultRadius: "md",
+  radius: { xs: "4px", sm: "8px", md: "12px", lg: "20px", xl: "28px" },
 
   // ─── Shadows ──────────────────────────────────────────────────────────────
   shadows: {
-    xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-    sm: "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-    md: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-    lg: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-    xl: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+    xs: "var(--shadow-card)",
+    sm: "var(--shadow-card)",
+    md: "var(--shadow-card)",
+    lg: "var(--shadow-lift)",
+    xl: "var(--shadow-lift)",
   },
 
   // ─── Spacing ──────────────────────────────────────────────────────────────
-  spacing: {
-    xs: "0.5rem",
-    sm: "0.75rem",
-    md: "1rem",
-    lg: "1.25rem",
-    xl: "1.5rem",
-  },
+  spacing: { xs: "0.5rem", sm: "0.75rem", md: "1rem", lg: "1.25rem", xl: "1.5rem" },
 
   // ─── Breakpoints ──────────────────────────────────────────────────────────
-  breakpoints: {
-    xs: "30em",
-    sm: "48em",
-    md: "64em",
-    lg: "80em",
-    xl: "90em",
-  },
+  breakpoints: { xs: "30em", sm: "48em", md: "64em", lg: "80em", xl: "90em" },
 
   // ─── Component Defaults ───────────────────────────────────────────────────
   components: {
-    Button: {
-      defaultProps: {
-        radius: "sm",
-      },
-      styles: {
-        root: {
-          fontWeight: 500,
-          letterSpacing: "0.01em",
-        },
-      },
+    Button: { defaultProps: { radius: "md" }, styles: { root: { fontWeight: 600 } } },
+    TextInput: fieldDefaults,
+    PasswordInput: fieldDefaults,
+    NumberInput: fieldDefaults,
+    Textarea: fieldDefaults,
+    Select: fieldDefaults,
+    MultiSelect: fieldDefaults,
+    DateInput: fieldDefaults,
+    DatePickerInput: fieldDefaults,
+    InputWrapper: {
+      styles: { label: { fontWeight: 600, marginBottom: "0.375rem", color: "var(--mantine-color-gray-8)" } },
     },
-
-    TextInput: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    PasswordInput: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    NumberInput: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    Textarea: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    Select: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    MultiSelect: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    DateInput: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
-    DatePickerInput: {
-      defaultProps: {
-        radius: "sm",
-        size: "sm",
-      },
-    },
-
     Modal: {
       defaultProps: {
-        radius: "md",
-        shadow: "md",
-        overlayProps: { backgroundOpacity: 0.4, blur: 2 },
+        radius: "lg",
+        shadow: "lg",
+        overlayProps: { color: "#091D32", backgroundOpacity: 0.5, blur: 4 },
         transitionProps: { transition: "fade", duration: 150 },
       },
       styles: {
-        header: {
-          borderBottom: "1px solid var(--mantine-color-gray-2)",
-          paddingBottom: "0.75rem",
-          marginBottom: "0",
-        },
-        body: {
-          paddingTop: "1rem",
-        },
-        title: {
-          fontWeight: 600,
-          fontSize: "1rem",
-        },
+        header: { padding: "1.25rem 1.5rem 0.5rem" },
+        body: { padding: "0.5rem 1.5rem 1.5rem" },
+        title: { fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: "1.25rem" },
       },
     },
-
-    Paper: {
-      defaultProps: {
-        radius: "md",
-        shadow: "xs",
-      },
-    },
-
-    Card: {
-      defaultProps: {
-        radius: "md",
-        shadow: "xs",
-      },
-    },
-
-    Badge: {
-      defaultProps: {
-        radius: "sm",
-      },
-    },
-
-    Notification: {
-      defaultProps: {
-        radius: "sm",
-      },
-    },
-
+    Paper: { defaultProps: { radius: "lg", shadow: "xs" } },
+    Card: { defaultProps: { radius: "lg", shadow: "xs" } },
+    Badge: { defaultProps: { radius: "xl" }, styles: { root: { textTransform: "none", fontWeight: 600 } } },
+    Alert: { defaultProps: { radius: "md" } },
     Table: {
       defaultProps: {
         striped: false,
         highlightOnHover: true,
+        highlightOnHoverColor: "color-mix(in srgb, var(--mantine-color-brand-0) 60%, transparent)",
         withTableBorder: false,
         withColumnBorders: false,
+        verticalSpacing: "sm",
+        horizontalSpacing: "lg",
       },
       styles: {
-        thead: {
-          backgroundColor: "var(--mantine-color-gray-0)",
-        },
+        thead: { backgroundColor: "var(--mantine-color-gray-0)" },
         th: {
-          fontWeight: 600,
-          fontSize: "0.75rem",
+          fontWeight: 700,
+          fontSize: "0.7rem",
           textTransform: "uppercase",
-          letterSpacing: "0.05em",
+          letterSpacing: "0.06em",
           color: "var(--mantine-color-gray-6)",
-          paddingTop: "0.625rem",
-          paddingBottom: "0.625rem",
+          paddingTop: "0.875rem",
+          paddingBottom: "0.875rem",
         },
-        td: {
-          fontSize: "0.875rem",
-          paddingTop: "0.75rem",
-          paddingBottom: "0.75rem",
-          verticalAlign: "middle",
-        },
-        tr: {
-          borderBottom: "1px solid var(--mantine-color-gray-1)",
-        },
+        td: { fontSize: "0.875rem", paddingTop: "0.875rem", paddingBottom: "0.875rem", verticalAlign: "middle" },
       },
     },
-
-    Tabs: {
-      defaultProps: {
-        radius: "sm",
-      },
-    },
-
-    NavLink: {
-      styles: {
-        root: {
-          borderRadius: "6px",
-          fontWeight: 500,
-        },
-        label: {
-          fontSize: "0.875rem",
-        },
-      },
-    },
-
-    ActionIcon: {
-      defaultProps: {
-        variant: "subtle",
-        radius: "sm",
-      },
-    },
-
-    Menu: {
-      defaultProps: {
-        shadow: "sm",
-        radius: "sm",
-      },
-    },
-
-    Tooltip: {
-      defaultProps: {
-        withArrow: true,
-        arrowSize: 6,
-        transitionProps: { transition: "fade", duration: 100 },
-      },
-    },
-
-    Skeleton: {
-      defaultProps: {
-        radius: "sm",
-        animate: true,
-      },
-    },
+    Tabs: { defaultProps: { radius: "md" } },
+    Checkbox: { defaultProps: { radius: "xs" } },
+    ActionIcon: { defaultProps: { variant: "subtle", radius: "sm" } },
+    Menu: { defaultProps: { shadow: "lg", radius: "md" } },
+    Tooltip: { defaultProps: { withArrow: true, arrowSize: 6, transitionProps: { transition: "fade", duration: 100 } } },
+    Skeleton: { defaultProps: { radius: "md", animate: true } },
   },
 });
 
@@ -292,7 +143,7 @@ export const PURCHASE_STATUS_COLORS: Record<string, string> = {
 
 export const REPAIR_STATUS_COLORS: Record<string, string> = {
   RECEIVED:             "blue",
-  UNDER_INSPECTION:     "indigo",
+  UNDER_INSPECTION:     "blue",
   WAITING_FOR_PARTS:    "orange",
   IN_PROGRESS:          "yellow",
   READY_FOR_DELIVERY:   "teal",

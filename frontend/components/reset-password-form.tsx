@@ -10,14 +10,13 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Stack,
-  Card,
-  Text,
   Button,
   PasswordInput,
   Alert,
   Anchor,
 } from "@mantine/core";
 import { AlertCircle } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 import { resetPassword } from "@/lib/api/auth";
 import { getApiErrorMessage } from "@/lib/api-client";
 
@@ -62,27 +61,30 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <Card shadow="sm" radius="md" withBorder p="xl" w="100%" maw={400}>
+      <AuthShell title="Reset password">
         <Stack gap="md">
           <Alert icon={<AlertCircle size={16} />} color="red" variant="light">
             Invalid or missing reset link.
           </Alert>
-          <Button component={Link} href="/login" color="indigo" fullWidth>
+          <Button component={Link} href="/login" color="brand" fullWidth>
             Return to sign in
           </Button>
         </Stack>
-      </Card>
+      </AuthShell>
     );
   }
 
   return (
-    <Card shadow="sm" radius="md" withBorder p="xl" w="100%" maw={400}>
+    <AuthShell
+      title="Reset password"
+      subtitle="Enter a new password for your account."
+      footer={
+        <Anchor component={Link} href="/login" fw={600} inherit>
+          Cancel and return to sign in
+        </Anchor>
+      }
+    >
       <Stack gap="md">
-        <Stack gap={0}>
-          <Text fw={700} size="xl">Reset password</Text>
-          <Text size="sm" c="dimmed">Enter a new password for your account.</Text>
-        </Stack>
-
         <form
           onSubmit={handleSubmit((values) => {
             setFormError(null);
@@ -111,18 +113,13 @@ export function ResetPasswordForm() {
               error={errors.confirmPassword?.message}
             />
 
-            <Button type="submit" color="indigo" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+            <Button type="submit" color="brand" fullWidth disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
               Reset password
             </Button>
           </Stack>
         </form>
 
-        <Text size="sm" ta="center" c="dimmed" mt="xs">
-          <Anchor component={Link} href="/login" c="dimmed">
-            Cancel and return to sign in
-          </Anchor>
-        </Text>
       </Stack>
-    </Card>
+    </AuthShell>
   );
 }

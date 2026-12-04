@@ -329,7 +329,7 @@ export default function NewPurchasePage() {
             <Button type="button" variant="default" onClick={() => router.push("/dashboard/purchases")}>
               Cancel
             </Button>
-            <Button type="submit" color="indigo" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+            <Button type="submit" color="brand" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
               Create Purchase
             </Button>
           </Group>

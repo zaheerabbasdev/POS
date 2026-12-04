@@ -10,72 +10,47 @@ interface StatCardProps {
   value: React.ReactNode;
   icon: LucideIcon;
   tone?: StatCardTone;
-  supporting?: string;
+  supporting?: string | undefined;
 }
 
-const TONE_CONFIG: Record<
-  StatCardTone,
-  { color: MantineColor; bg: string; text: string }
-> = {
-  default:  { color: "indigo",  bg: "var(--mantine-color-indigo-0)",  text: "var(--mantine-color-indigo-7)"  },
-  success:  { color: "green",   bg: "var(--mantine-color-green-0)",   text: "var(--mantine-color-green-7)"   },
-  warning:  { color: "orange",  bg: "var(--mantine-color-orange-0)",  text: "var(--mantine-color-orange-7)"  },
-  critical: { color: "red",     bg: "var(--mantine-color-red-0)",     text: "var(--mantine-color-red-7)"     },
-  info:     { color: "blue",    bg: "var(--mantine-color-blue-0)",    text: "var(--mantine-color-blue-7)"    },
+const TONE_COLOR: Record<StatCardTone, MantineColor> = {
+  default: "brand",
+  success: "green",
+  warning: "yellow",
+  critical: "red",
+  info: "blue",
 };
 
 /**
- * KPI stat card for dashboards.
- * Communicates status via icon + text + color — never color alone.
+ * KPI card: icon chip · label · large value · optional note.
+ * Status is carried by the icon and the note as well as the color — never color alone.
  */
-export function StatCard({
-  label,
-  value,
-  icon: Icon,
-  tone = "default",
-  supporting,
-}: StatCardProps) {
-  const cfg = TONE_CONFIG[tone];
+export function StatCard({ label, value, icon: Icon, tone = "default", supporting }: StatCardProps) {
+  const color = TONE_COLOR[tone];
 
   return (
-    <Paper
-      withBorder
-      radius="md"
-      p="md"
-      shadow="xs"
-      style={{ backgroundColor: "var(--mantine-color-body)" }}
-    >
+    <Paper withBorder p="lg">
       <Group gap="md" wrap="nowrap" align="flex-start">
         <ThemeIcon
-          size={42}
+          size={48}
           radius="md"
-          style={{
-            backgroundColor: cfg.bg,
-            color: cfg.text,
-            border: "none",
-            flexShrink: 0,
-          }}
+          style={{ flexShrink: 0, border: "none", background: `var(--mantine-color-${color}-0)`, color: `var(--mantine-color-${color}-6)` }}
         >
-          <Icon size={20} />
+          <Icon size={22} />
         </ThemeIcon>
 
         <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-          <Text size="xs" c="dimmed" fw={500} tt="uppercase" lts="0.04em" lh={1.2}>
+          <Text size="sm" c="gray.6" fw={500} lh={1.3}>
             {label}
           </Text>
-          <Text
-            size="xl"
-            fw={700}
-            lh={1.2}
-            style={{ color: cfg.text }}
-          >
+          <Text component="div" fz="1.5rem" fw={700} lh={1.25} c="gray.9" ff="var(--font-display)">
             {value}
           </Text>
-          {supporting && (
-            <Text size="xs" c="dimmed">
+          {supporting ? (
+            <Text size="xs" c={tone === "default" ? "gray.6" : `${color}.8`} fw={500}>
               {supporting}
             </Text>
-          )}
+          ) : null}
         </Stack>
       </Group>
     </Paper>

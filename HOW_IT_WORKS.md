@@ -17,19 +17,23 @@ then the supporting back-office modules.
 controlled by roles, and roles are just named bundles of permissions.
 
 **Step by step**:
-1. Open the app → redirected to `/login` (you're not authenticated yet).
+1. Open the app → redirected to `/login` (you're not authenticated yet). The
+   platform owner who manages all the shops signs in on a separate page,
+   `/admin/login`.
 2. Enter username + password → `POST /auth/login`. On success, the server sets an
    httpOnly cookie (`pos_token`) — the frontend never touches the token directly.
 3. Land on `/dashboard`. Every subsequent request automatically carries the cookie.
 4. **Forgot your password?** Click "Forgot password?" on the login page → enter your
    email → the app always shows the same "if that account exists, a link was sent"
    message, whether or not the email is real (this is deliberate — it stops someone
-   probing which emails have accounts). The actual reset link is currently logged to
-   the server console rather than emailed (no email provider wired up).
+   probing which emails have accounts). The reset link is emailed if email sending
+   has been set up (the `SMTP_*` settings); otherwise it is only written to the
+   server log.
 5. **Resetting**: the link opens `/reset-password?token=...`, you set a new password,
    and you're redirected to log in again.
 6. **Changing your password while logged in**: click your avatar (top right) →
-   "Change password" → enter your current password + a new one.
+   "Change password" → enter your current password + a new one. "Sign out" sits beside
+   it at the top right.
 
 **Behind the scenes**: on every single request, the server re-decodes the JWT,
 re-loads that user's roles from the database, and re-flattens those roles into a
@@ -51,7 +55,8 @@ entirely custom roles too — Roles → Add Role → check whichever permissions
 **What it's for**: the landing page after login — a snapshot of "how's the shop
 doing right now."
 
-**What you see**: today's sales total, today's purchases, this month's sales, total
+**What you see**: a welcome banner with shortcuts (New sale, View reports — only the
+ones your role allows), then today's sales total, today's purchases, this month's sales, total
 revenue, total expenses, net profit, product/customer/supplier counts, low-stock and
 out-of-stock counts (colored amber/red respectively — never color alone, always
 paired with a label), pending payments count, pending repairs count, and the 5 most
@@ -82,8 +87,9 @@ and every Product needs a Category (required) and optionally a Brand and Model.
      Quantity always sells as 1 per line.
    - **Off** for accessories (chargers, cases): tracked by plain quantity, no
      per-unit identity.
-5. Optionally upload a product photo (multiple images per product; first one becomes
-   the primary/thumbnail).
+
+Product photos can't be added from the screens yet (the server can accept them, but
+there is no upload button on the product form).
 
 **Behind the scenes**: creating a product does **not** create stock — a product with
 zero stock is perfectly valid until you actually receive it via a Purchase. Toggling
@@ -204,12 +210,17 @@ while the drawer is still open updates the drawer too).
 
 **Step by step**:
 1. Dashboard → "New Sale (POS)".
-2. Search for a product, add it to the cart. If it tracks IMEI, scan/type the
-   specific unit's IMEI — the system checks it's a real, currently-available unit
-   for that exact product before letting you add it.
-3. Pick a customer (or leave as walk-in), apply a discount if needed.
-4. Choose a payment method and amount paid. Paying less than the total is allowed —
-   the remainder becomes due, tracked against the customer's outstanding balance.
+2. Search for a product and click it to add it to the cart. With **barcode mode**
+   switched on, scanning (or pressing Enter) adds the first match straight away. If
+   the product tracks IMEI, an available unit's IMEI is filled in — change it to
+   match the phone in your hand. When you complete the sale, the system checks it is
+   a real, available unit of that product.
+3. Pick a customer, leave it as walk-in, or use **Add New Customer** without leaving
+   the screen. You can change a price, give a discount on one item, or discount the
+   whole cart.
+4. Choose a payment method and amount paid. **Split payment** adds a second method
+   (for example part cash, part card). Paying less than the total is allowed — the
+   remainder becomes due, tracked against the customer's outstanding balance.
 5. Complete the sale. In one transaction: stock decreases, the sold IMEI (if any)
    flips to `SOLD` and links to this sale, a warranty record is created automatically
    if the product has a warranty period *and* a customer was selected (walk-in sales
@@ -220,8 +231,20 @@ while the drawer is still open updates the drawer too).
    recorded as paid. Only cash can be more than the bill; card or bank amounts
    above it are refused as a typing mistake. A discount bigger than the bill is
    refused too.
-6. An invoice number is generated; the sale now shows up in Sales list and on the
-   customer's history.
+6. An invoice number is generated; the printable invoice opens in a new tab, the
+   screen moves to the sale's details, and the sale shows up in the Sales list and
+   on the customer's history.
+
+**Holding a sale**: "Hold Sale" sets the cart aside (with its customer and
+discounts, but not the payment amounts) and clears the screen for the next person.
+"Held Sales" → Proceed brings it back, replacing whatever is in the cart at that
+moment. Held sales are saved only in that browser on that computer, each shop sees
+only its own, and they don't reserve any stock.
+
+**Keyboard shortcuts**: Enter completes the sale and Esc clears the cart. They do
+nothing while you're typing in a box or while a window or list is open, and Enter
+on a selected button just presses that button. Pressing Enter twice records the
+sale once.
 
 **Recording more payment later** (for a partially-paid sale): open the sale →
 "Record Payment" — pick a method, enter an amount up to what's still due. Cash
@@ -382,8 +405,9 @@ row of numbers.
 
 ## 17. Photos & Attachments (Cloudinary)
 
-**What it's for**: the "upload a photo" control that shows up in three places —
-Employee photos, Customer attachments (e.g. an ID scan), and Repair device photos.
+**What it's for**: the "upload a photo" control that shows up in four places —
+Employee photos, Customer attachments (e.g. an ID scan), Repair device photos, and
+the shop logo in Settings.
 
 **Step by step**: wherever you see it (Employee edit dialog, Customer edit dialog,
 Repair detail page), click Upload, pick an image, and it's live within a couple of
@@ -392,7 +416,7 @@ it from both the screen and Cloudinary's storage, not just hides it.
 
 **Behind the scenes**: this only works once the record already exists (you can't
 attach a photo while still filling out the "Add Employee" form — save first, then
-edit to add a photo), same limitation the Product photo upload has always had.
+edit to add a photo).
 
 ---
 

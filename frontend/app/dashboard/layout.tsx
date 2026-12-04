@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AppShell, Drawer, Box } from "@mantine/core";
+import { Drawer, Box } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
-import { AppSidebar, NAVBAR_WIDTH, NAVBAR_WIDTH_SM } from "@/components/layout/app-sidebar";
-import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { AppSidebar, NAVBAR_WIDTH } from "@/components/layout/app-sidebar";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { TenantRedirectGuard } from "@/components/tenant-redirect-guard";
 
@@ -12,8 +11,6 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [mobileOpen, { toggle: toggleMobile, close: closeMobile }] = useDisclosure(false);
   const [collapsed, setCollapsed] = useState(false);
-
-  const navbarWidth = collapsed ? NAVBAR_WIDTH_SM : NAVBAR_WIDTH;
 
   return (
     <>
@@ -62,14 +59,12 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
 
           <Box
             component="main"
-            style={{
-              flex: 1,
-              overflowY: "auto",
-              padding: "1.5rem",
-              backgroundColor: "var(--mantine-color-gray-0)",
-            }}
+            style={{ flex: 1, overflowY: "auto" }}
+            p={{ base: "md", sm: "lg", lg: 32 }}
           >
-            {children}
+            <Box className="app-rise" maw={1280} mx="auto">
+              {children}
+            </Box>
           </Box>
         </Box>
       </Box>

@@ -14,15 +14,15 @@ interface PageHeaderProps {
  * Consistent page-level header with title, description, and action buttons.
  * Used at the top of every list and detail page.
  */
-export function PageHeader({ title, description, actions, mb = "lg" }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, mb = "xl" }: PageHeaderProps) {
   return (
-    <Group justify="space-between" align="flex-start" mb={mb} wrap="nowrap">
+    <Group justify="space-between" align="center" mb={mb} gap="sm">
       <Box>
-        <Title order={1} size="h3" fw={600}>
+        <Title order={1}>
           {title}
         </Title>
         {description && (
-          <Text size="sm" c="dimmed" mt={2}>
+          <Text size="sm" c="dimmed" mt={4}>
             {description}
           </Text>
         )}

@@ -68,7 +68,7 @@ function AdminReportsPageContent() {
                 key: "type",
                 header: "Type",
                 render: (r) => (
-                  <Badge variant={r.isTrial ? "outline" : "light"} color={r.isTrial ? "indigo" : "gray"}>
+                  <Badge variant={r.isTrial ? "outline" : "light"} color={r.isTrial ? "brand" : "gray"}>
                     {r.isTrial ? "Trial" : "Paid"}
                   </Badge>
                 ),

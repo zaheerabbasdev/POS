@@ -40,6 +40,7 @@ import {
   Receipt,
 } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
+import { WelcomeBanner } from "@/components/welcome-banner";
 import { StatusBadge } from "@/components/status-badge";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { fetchDashboardSummary, type DashboardSummary } from "@/lib/api/dashboard";
@@ -191,33 +192,28 @@ export default function DashboardPage() {
   return (
     <Stack gap="xl">
       {/* Welcome */}
-      <Box>
-        {user ? (
-          <>
-            <Text size="xl" fw={700} lh={1.2}>
-              Welcome back, {user.name}
-            </Text>
-            <Text size="sm" c="dimmed" mt={2}>
-              Your business overview for today.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Skeleton height={28} width={280} mb={6} />
-            <Skeleton height={16} width={200} />
-          </>
-        )}
-      </Box>
+      {user ? (
+        <WelcomeBanner
+          title={`Welcome back, ${user.name}`}
+          subtitle="Your business overview for today."
+          links={[
+            ...(has(["SALE_CREATE"]) ? [{ href: "/dashboard/pos", label: "New sale" }] : []),
+            ...(has(["REPORT_VIEW", "REPORT_EXPORT"]) ? [{ href: "/dashboard/reports", label: "View reports" }] : []),
+          ]}
+        />
+      ) : (
+        <Skeleton height={140} radius="xl" />
+      )}
 
       {/* KPI Grid */}
       {isLoading ? (
-        <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 5 }} spacing="sm">
+        <SimpleGrid cols={{ base: 1, xs: 2, md: 3, lg: 4 }} spacing="md">
           {Array.from({ length: 10 }).map((_, i) => (
             <Skeleton key={i} height={90} radius="md" />
           ))}
         </SimpleGrid>
       ) : summary ? (
-        <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 5 }} spacing="sm">
+        <SimpleGrid cols={{ base: 1, xs: 2, md: 3, lg: 4 }} spacing="md">
           {visibleTiles.map((tile) => (
             <StatCard
               key={tile.label}
@@ -424,8 +420,8 @@ function ActivityCard({
             size={28}
             radius="sm"
             style={{
-              backgroundColor: "var(--mantine-color-indigo-0)",
-              color: "var(--mantine-color-indigo-6)",
+              backgroundColor: "var(--mantine-color-brand-0)",
+              color: "var(--mantine-color-brand-6)",
               border: "none",
             }}
           >

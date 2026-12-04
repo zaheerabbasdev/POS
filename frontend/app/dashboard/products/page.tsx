@@ -57,7 +57,7 @@ export default function ProductsPage() {
     [categories],
   );
 
-  const { data: editingProduct } = useQuery({
+  const { data: editingProduct, isError: editingProductFailed } = useQuery({
     queryKey: ["products", editingProductId],
     queryFn: () => fetchProduct(editingProductId!),
     enabled: Boolean(editingProductId),
@@ -89,7 +89,7 @@ export default function ProductsPage() {
         title="Products"
         description="Manage mobile phones, accessories, and pricing."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Product
           </Button>
         }
@@ -229,7 +229,9 @@ export default function ProductsPage() {
       <ProductFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
+        productId={editingProductId}
         product={editingProductId ? editingProduct : undefined}
+        loadFailed={editingProductFailed}
       />
 
       <ConfirmModal

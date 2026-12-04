@@ -64,7 +64,7 @@ export default function ModelsPage() {
         title="Product Models"
         description="Manage phone models and variants."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Model
           </Button>
         }

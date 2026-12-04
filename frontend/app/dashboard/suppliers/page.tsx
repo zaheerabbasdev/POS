@@ -50,7 +50,7 @@ export default function SuppliersPage() {
         title="Suppliers"
         description="Manage suppliers and outstanding payables."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Supplier
           </Button>
         }

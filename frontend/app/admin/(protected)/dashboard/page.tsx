@@ -11,7 +11,7 @@ import {
   Skeleton,
   Anchor,
 } from "@mantine/core";
-import { PageHeader } from "@/components/page-header";
+import { WelcomeBanner } from "@/components/welcome-banner";
 import { DataTable } from "@/components/data-table";
 import { StatTile } from "@/components/stat-tile";
 import { ShopStatusBadge } from "@/components/shop-status-badge";
@@ -27,10 +27,18 @@ export default function AdminDashboardPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader
-        title={user ? `Welcome, ${user.name}` : <Skeleton height={32} width={250} />}
-        description="Platform health, at a glance."
-      />
+      {user ? (
+        <WelcomeBanner
+          title={`Welcome, ${user.name}`}
+          subtitle="Platform health, at a glance."
+          links={[
+            { href: "/admin/shops", label: "Manage shops" },
+            { href: "/admin/reports", label: "View reports" },
+          ]}
+        />
+      ) : (
+        <Skeleton height={140} radius="xl" />
+      )}
 
       {isLoading || !summary ? (
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing="lg">
@@ -80,7 +88,7 @@ export default function AdminDashboardPage() {
               key: "shop",
               header: "Shop",
               render: (r) => (
-                <Anchor component={Link} href={`/admin/shops/${r.id}`} fw={500} c="indigo">
+                <Anchor component={Link} href={`/admin/shops/${r.id}`} fw={500} c="brand">
                   {r.name}
                 </Anchor>
               ),

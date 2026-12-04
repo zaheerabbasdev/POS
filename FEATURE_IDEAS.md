@@ -1,7 +1,7 @@
 # Feature Ideas — Mobile Shop POS
 
 A running list of features that would take this system from "fully functional" to
-"industry level." Nothing here is built yet — this is a menu to pick from, not a
+"industry level." Unticked items aren't built yet — this is a menu to pick from, not a
 promise of what's coming. Each item says what it does, why it helps, and roughly
 how big a job it is, so you can prioritize by what actually matters for how your
 shop runs.
@@ -14,35 +14,33 @@ verified, so this file stays an honest record of what's done vs. still an idea.
 
 ## 1. Point of Sale (checkout screen) improvements
 
-- [ ] **Split payment** — let a customer pay part cash, part card, on one sale
-  (e.g. 30,000 cash + 20,000 card for a 50,000 phone). Right now checkout only
-  takes one payment method per sale. *Quick win.*
-- [ ] **Discount on a single item, not just the whole cart** — e.g. 500 off just
+- [x] **Split payment** — pay part cash, part card, on one sale (e.g. 30,000
+  cash + 20,000 card for a 50,000 phone). *Tried end to end 2026-12-04.*
+- [x] **Discount on a single item, not just the whole cart** — e.g. 500 off just
   a phone cover, without discounting the phone next to it in the same sale.
-  *Quick win.*
-- [ ] **Add a new customer without leaving the sale screen** — a "+ New Customer"
-  option right inside the checkout customer picker, instead of stopping the
-  sale to go to a different page first. *Quick win.*
-- [ ] **Auto-open the printable invoice right after checkout** — right now you
-  land on the sale's details page and have to click "Print Invoice" yourself.
-  *Quick win.*
-- [ ] **One-motion barcode scanning** — after a barcode scan, the item should go
-  straight into the cart. Right now you still have to click it in a dropdown
-  after scanning. *Quick win.*
-- [ ] **Keyboard shortcuts for cashiers** — e.g. Enter to complete the sale, Esc
-  to clear the cart — for fast checkout without reaching for the mouse.
-  *Quick win.*
-- [ ] **"Hold" a sale and come back to it later** — for when a customer's items
-  are in the cart but they need to step away (forgot their wallet, etc.).
-  Right now leaving the page loses the cart. *Medium — needs a new "draft sale"
-  concept.*
+  *Tried end to end 2026-12-04.*
+- [x] **Add a new customer without leaving the sale screen** — "Add New
+  Customer" beside the checkout customer picker. *Tried end to end 2026-12-04.*
+- [x] **Auto-open the printable invoice right after checkout** — opens in a new
+  tab. *Tried end to end 2026-12-04.*
+- [x] **One-motion barcode scanning** — with barcode mode on, a scan goes
+  straight into the cart. *Tried end to end 2026-12-04, by typing a barcode and
+  pressing Enter; not with a physical scanner.*
+- [x] **Keyboard shortcuts for cashiers** — Enter completes the sale, Esc clears
+  the cart. *Tried end to end 2026-12-04.*
+- [x] **"Hold" a sale and come back to it later** — for when a customer needs to
+  step away (forgot their wallet, etc.). Held sales are kept only in that
+  browser on that computer. *Tried end to end 2026-12-04.*
+- [ ] **See held sales from any computer** — keep held sales on the server so a
+  sale held at one counter can be finished at another. *Medium.*
 - [ ] **Quick-tap buttons for best-selling items** — a row of your most common
   items (chargers, covers, screen protectors) as one-tap buttons above search,
   instead of typing the same searches all day. *Quick win.*
 - [ ] **Live stock updates across open POS screens** — if two cashiers are
   selling at once and one sells the last unit, the other's screen should
-  instantly show "0 left" instead of a stale number. *Medium — needs a live-update
-  mechanism.*
+  instantly show "0 left" instead of a stale number. Today only the search
+  results refresh every few seconds; items already in the cart don't.
+  *Medium — needs a live-update mechanism.*
 - [ ] **Send the receipt by WhatsApp/SMS** — instead of only printing, text the
   customer their invoice directly. *Medium — needs a messaging provider set up.*
 

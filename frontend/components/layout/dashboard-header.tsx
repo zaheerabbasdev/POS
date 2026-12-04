@@ -11,15 +11,15 @@ import {
   Box,
   Divider,
   ActionIcon,
-  Burger,
+  Badge,
+  Button,
   Skeleton,
-  rem,
   UnstyledButton,
 } from "@mantine/core";
-import { KeyRound, LogOut, ChevronDown } from "lucide-react";
+import { KeyRound, LogOut, ChevronDown, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { toast } from "sonner";
 import { ChangePasswordDialog } from "@/components/change-password-dialog";
-import { useCurrentUser, currentUserQueryKey } from "@/hooks/use-current-user";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { logout } from "@/lib/api/auth";
 import { getApiErrorMessage } from "@/lib/api-client";
 
@@ -42,7 +42,7 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({
-  label = "Dashboard",
+  label = "Shop",
   onToggleMobile,
   mobileOpen = false,
   onToggleCollapse,
@@ -56,7 +56,9 @@ export function DashboardHeader({
   const logoutMutation = useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: currentUserQueryKey });
+      // Drop everything cached, not just the user: the next person to sign in
+      // in this tab may belong to a different shop.
+      queryClient.clear();
       router.push("/login");
       router.refresh();
     },
@@ -67,12 +69,13 @@ export function DashboardHeader({
     <Box
       component="header"
       style={{
-        height: 64,
+        height: 72,
         borderBottom: "1px solid var(--mantine-color-gray-2)",
-        backgroundColor: "var(--mantine-color-body)",
+        backgroundColor: "rgb(255 255 255 / 0.85)",
+        backdropFilter: "blur(12px)",
         display: "flex",
         alignItems: "center",
-        padding: "0 1.25rem",
+        padding: "0 1.5rem",
         position: "sticky",
         top: 0,
         zIndex: 99,
@@ -84,35 +87,29 @@ export function DashboardHeader({
         <Group gap="sm">
           {/* Desktop collapse toggle */}
           <ActionIcon
-            variant="subtle"
             color="gray"
-            size="md"
+            size="lg"
             onClick={onToggleCollapse}
             visibleFrom="sm"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            style={{ display: "flex" }}
           >
-            <Burger
-              opened={!collapsed}
-              size="xs"
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            />
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
           </ActionIcon>
 
           {/* Mobile drawer toggle */}
           <ActionIcon
-            variant="subtle"
             color="gray"
-            size="md"
+            size="lg"
             onClick={onToggleMobile}
             hiddenFrom="sm"
             aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
           >
-            <Burger opened={mobileOpen} size="xs" aria-label="Toggle navigation" />
+            <MenuIcon size={22} />
           </ActionIcon>
 
-          <Text fw={500} size="sm" c="dimmed">
-            {label}
+          <Text fw={700} size="sm" c="gray.6" ff="var(--font-display)" visibleFrom="sm">
+            {label} portal
           </Text>
         </Group>
 
@@ -123,7 +120,8 @@ export function DashboardHeader({
             <Skeleton height={14} width={80} visibleFrom="sm" />
           </Group>
         ) : (
-          <Menu shadow="sm" width={220} position="bottom-end">
+          <Group gap="sm" wrap="nowrap">
+          <Menu width={220} position="bottom-end">
             <Menu.Target>
               <UnstyledButton
                 style={{
@@ -136,18 +134,24 @@ export function DashboardHeader({
                 }}
               >
                 <Avatar
-                  color="indigo"
                   radius="xl"
-                  size={34}
-                  style={{ fontSize: "0.75rem", fontWeight: 600 }}
+                  size={40}
+                  styles={{
+                    placeholder: {
+                      background: "linear-gradient(135deg, var(--mantine-color-brand-6), var(--mantine-color-teal-6))",
+                      color: "#fff",
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                    },
+                  }}
                 >
                   {getInitials(user.name)}
                 </Avatar>
                 <Box visibleFrom="sm" style={{ textAlign: "left" }}>
-                  <Text size="sm" fw={500} lh={1.2}>
+                  <Text size="sm" fw={600} lh={1.2} c="gray.9">
                     {user.name}
                   </Text>
-                  <Text size="xs" c="dimmed" lh={1.2}>
+                  <Text size="xs" c="dimmed" lh={1.2} hiddenFrom="md">
                     {user.role ?? "No role"}
                   </Text>
                 </Box>
@@ -186,6 +190,22 @@ export function DashboardHeader({
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
+
+          <Badge variant="light" color="blue" size="lg" visibleFrom="md">
+            {user.role ?? "No role"}
+          </Badge>
+          <Button
+            variant="default"
+            size="xs"
+            aria-label="Sign out"
+            leftSection={<LogOut size={14} />}
+            loading={logoutMutation.isPending}
+            onClick={() => logoutMutation.mutate()}
+            visibleFrom="xs"
+          >
+            Sign out
+          </Button>
+          </Group>
         )}
       </Group>
 

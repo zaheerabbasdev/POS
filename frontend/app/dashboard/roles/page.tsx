@@ -50,7 +50,7 @@ export default function RolesPage() {
         title="Roles"
         description="Manage roles and what each one is permitted to do."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Role
           </Button>
         }

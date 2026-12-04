@@ -64,7 +64,7 @@ export default function BrandsPage() {
         title="Brands"
         description="Manage mobile phone and accessory brands."
         actions={
-          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={openCreate} leftSection={<Plus size={16} />} color="brand">
             Add Brand
           </Button>
         }

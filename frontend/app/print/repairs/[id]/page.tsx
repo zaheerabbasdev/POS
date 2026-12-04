@@ -103,7 +103,7 @@ export default function PrintRepairPage(props: PageProps<"/print/repairs/[id]">)
       <p className="mt-8 text-center text-xs text-muted-foreground">Please bring this receipt when collecting your device.</p>
 
       <div className="mt-6 flex justify-center print:hidden">
-        <Button color="indigo" onClick={() => window.print()} leftSection={<Printer size={16} />}>
+        <Button color="brand" onClick={() => window.print()} leftSection={<Printer size={16} />}>
           Print
         </Button>
       </div>

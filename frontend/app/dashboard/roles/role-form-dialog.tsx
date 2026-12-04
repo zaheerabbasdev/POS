@@ -86,7 +86,7 @@ export function RoleFormDialog({ open, onOpenChange, role }: RoleFormDialogProps
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="indigo">
+            <Button type="submit" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending} color="brand">
               {isEditing ? "Save changes" : "Create role"}
             </Button>
           </Group>

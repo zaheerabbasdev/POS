@@ -53,7 +53,7 @@ export default function SalesPage() {
             component={Link}
             href="/dashboard/pos"
             leftSection={<Plus size={16} />}
-            color="indigo"
+            color="brand"
           >
             New Sale
           </Button>

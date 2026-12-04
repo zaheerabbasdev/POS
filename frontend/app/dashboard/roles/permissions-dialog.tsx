@@ -102,7 +102,7 @@ function PermissionsDialogBody({ role, onOpenChange }: { role: Role; onOpenChang
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           Cancel
         </Button>
-        <Button disabled={mutation.isPending} loading={mutation.isPending} onClick={() => mutation.mutate()} color="indigo">
+        <Button disabled={mutation.isPending} loading={mutation.isPending} onClick={() => mutation.mutate()} color="brand">
           Save permissions
         </Button>
       </Group>

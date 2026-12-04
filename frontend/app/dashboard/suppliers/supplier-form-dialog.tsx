@@ -155,7 +155,7 @@ export function SupplierFormDialog({ open, onOpenChange, supplier }: SupplierFor
               <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" color="indigo" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
+              <Button type="submit" color="brand" disabled={isSubmitting || mutation.isPending} loading={mutation.isPending}>
                 {isEditing ? "Save changes" : "Create supplier"}
               </Button>
             </Group>

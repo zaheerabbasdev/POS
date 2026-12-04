@@ -54,7 +54,7 @@ export default function RepairsPage() {
         title="Repairs"
         description="Track customer repair tickets from intake to delivery."
         actions={
-          <Button onClick={() => setFormOpen(true)} leftSection={<Plus size={16} />} color="indigo">
+          <Button onClick={() => setFormOpen(true)} leftSection={<Plus size={16} />} color="brand">
             New Repair Ticket
           </Button>
         }

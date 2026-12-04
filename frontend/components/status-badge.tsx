@@ -91,8 +91,7 @@ export function StatusBadge({ status, type = "generic", size = "sm" }: StatusBad
       color={color}
       variant="light"
       size={size}
-      radius="sm"
-      style={{ textTransform: "none", fontWeight: 500 }}
+      style={status === label ? { textTransform: "capitalize" } : undefined}
     >
       {label}
     </Badge>

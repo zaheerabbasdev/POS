@@ -54,7 +54,7 @@ function AdminShopsPageContent() {
           title="Shops"
           description="Every shop on the platform, its owner, plan, and trial status."
         />
-        <Button component={Link} href="/admin/shops/new" leftSection={<Plus size={16} />} color="indigo">
+        <Button component={Link} href="/admin/shops/new" leftSection={<Plus size={16} />} color="brand">
           Create Shop
         </Button>
       </Group>
@@ -95,7 +95,7 @@ function AdminShopsPageContent() {
               key: "shop",
               header: "Shop",
               render: (r) => (
-                <Anchor component={Link} href={`/admin/shops/${r.id}`} fw={500} c="indigo">
+                <Anchor component={Link} href={`/admin/shops/${r.id}`} fw={500} c="brand">
                   {r.name}
                 </Anchor>
               ),
