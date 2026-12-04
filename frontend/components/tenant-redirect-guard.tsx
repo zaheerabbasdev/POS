@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { isAxiosError } from "axios";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { logout } from "@/lib/api/auth";
 
 /**
  * A Platform Admin (`shopId: null`) and a shop user (`shopId` set) each have
@@ -14,7 +16,20 @@ import { useCurrentUser } from "@/hooks/use-current-user";
  */
 export function TenantRedirectGuard({ expect }: { expect: "platform" | "shop" }) {
   const router = useRouter();
-  const { data: user } = useCurrentUser();
+  const { data: user, error } = useCurrentUser();
+  const rejected = isAxiosError(error) && error.response?.status === 401;
+
+  // The engine refused this sign-in (deactivated account, expired or foreign
+  // session). The cookie is httpOnly, so only the engine can remove it — and
+  // while it exists proxy.ts keeps sending the browser back here (BUG-016).
+  useEffect(() => {
+    if (!rejected) return;
+    void logout().then(
+      // A full load, so nothing cached from the old session survives.
+      () => window.location.replace(expect === "platform" ? "/admin/login" : "/login"),
+      () => undefined, // engine unreachable: stay put rather than loop
+    );
+  }, [rejected, expect]);
 
   useEffect(() => {
     if (!user) return;

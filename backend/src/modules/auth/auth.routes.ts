@@ -13,7 +13,9 @@ import {
 export const authRouter = Router();
 
 authRouter.post("/login", authRateLimiter, validate({ body: loginSchema }), authController.login);
-authRouter.post("/logout", authenticate, authController.logout);
+// No `authenticate`: signing out only clears the caller's own cookie, and a
+// browser holding a rejected token must still be able to get rid of it (BUG-016).
+authRouter.post("/logout", authController.logout);
 authRouter.get("/me", authenticate, authController.me);
 authRouter.patch(
   "/change-password",

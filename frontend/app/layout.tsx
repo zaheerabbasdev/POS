@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ColorSchemeScript } from "@mantine/core";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -10,10 +11,12 @@ const inter = Inter({
   display: "swap",
 });
 
-const displayFont = Plus_Jakarta_Sans({
+// Plus Jakarta Sans (SIL Open Font License), kept in the project: the dev
+// server repeatedly failed to download it from Google Fonts.
+const displayFont = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "600 800",
   display: "swap",
 });
 

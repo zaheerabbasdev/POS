@@ -356,7 +356,7 @@ All endpoints are mounted under `/api/v1`. Every route requires authentication
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/login` | Rate-limited. Sets the `pos_token` cookie. |
-| POST | `/logout` | Clears the cookie. |
+| POST | `/logout` | Clears the cookie. Needs no valid session (BUG-016); the dashboard layouts call it automatically when `/auth/me` is refused. |
 | GET | `/me` | Current user + resolved permissions. |
 | PATCH | `/change-password` | Requires current password. |
 | POST | `/forgot-password` | Public. Anti-enumeration (always generic success). |
@@ -696,8 +696,8 @@ Two ways to provide the Postgres database `DATABASE_URL`/`DIRECT_DATABASE_URL` p
 either works unchanged with the rest of the stack, since Prisma just sees a connection string
 either way.
 
-`backend/.env` decides which one is in use. On this machine it pointed at option B
-when checked on 2026-12-04.
+`backend/.env` decides which one is in use. Since 2026-12-04 this machine uses option A
+(database `pos`).
 
 ### Option A — a real local PostgreSQL install
 

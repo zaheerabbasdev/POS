@@ -50,7 +50,7 @@ they drift.
 | Backend framework | Node.js + Express 5, TypeScript (ESM, `module: nodenext`) |
 | Backend runtime | `tsx watch` in dev, compiled `tsc` output (`dist/`) in prod |
 | Database | PostgreSQL via **Prisma ORM 7**, using the `@prisma/adapter-pg` driver adapter (Prisma 7 dropped the bundled query-engine binary for SQL databases — the adapter is mandatory, not optional) |
-| Local dev database | Either a real local PostgreSQL install **or** Prisma's self-contained local dev-proxy (`prisma dev`) — both work unchanged. `backend/.env` decides which; on this machine it pointed at the dev-proxy when checked on 2026-12-04. See Environment variables below |
+| Local dev database | Either a real local PostgreSQL install **or** Prisma's self-contained local dev-proxy (`prisma dev`) — both work unchanged. `backend/.env` decides which; since 2026-12-04 this machine uses its PostgreSQL 18 Windows service (database `pos`). See Environment variables below |
 | Auth | JWT (`jsonwebtoken`) in an httpOnly cookie (`pos_token`), `bcrypt` for password hashing, verified server-side on every request |
 | Image storage | Cloudinary (`cloudinary` SDK), uploads staged via `multer` |
 | PDF/Excel export | `pdfkit` (hand-rolled table layout — no table plugin exists for it), `exceljs` |
@@ -381,7 +381,7 @@ against each module's `*.routes.ts`.
 | Method | Path | Permission |
 |---|---|---|
 | POST | `/login` | Public (rate-limited) |
-| POST | `/logout` | authenticated |
+| POST | `/logout` | Public — only clears the caller's own cookie, so a rejected session can still be removed (BUG-016) |
 | GET | `/me` | authenticated |
 | PATCH | `/change-password` | authenticated |
 | POST | `/forgot-password` | Public (rate-limited) |
