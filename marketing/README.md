@@ -32,24 +32,7 @@ npm install          # once
 node make-video.js   # about 15 minutes for both videos
 ```
 
-## Post text (copy and paste)
+## Post text
 
-**Facebook / YouTube**
-
-> Running a mobile shop? Keep your sales, stock, IMEI numbers, repairs and cash
-> in one place with Mobile Shop POS. It also works offline on your Windows PC.
->
-> Message us for a demo
-> 📲 WhatsApp: +92 313 9804929 | +92 323 9827216
-> 🌐 https://eaglesoft.org/
-
-**TikTok / Instagram**
-
-> Your mobile shop, organised. 📱 Sales • Stock • IMEI • Repairs
-> WhatsApp for a demo: +92 313 9804929
-> eaglesoft.org
-> #MobileShop #POS #PointOfSale #InventoryManagement #ShopSoftware #SmallBusiness
-
-**YouTube title**
-
-> Mobile Shop POS — Point of Sale & Inventory Software for Mobile Phone Shops
+Ready-to-copy posts for LinkedIn, Facebook, Instagram, TikTok, YouTube, X and
+WhatsApp are in [SOCIAL_MEDIA_POSTS.md](SOCIAL_MEDIA_POSTS.md).
