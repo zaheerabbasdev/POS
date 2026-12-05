@@ -409,7 +409,7 @@ export default function PosPage() {
             </Menu.Dropdown>
           </Menu>
 
-          <Button variant="outline" color="gray" onClick={holdSale} leftSection={<PauseCircle size={16} />}>
+          <Button variant="outline" onClick={holdSale} leftSection={<PauseCircle size={16} />}>
             Hold Sale
           </Button>
         </Group>
@@ -665,7 +665,7 @@ export default function PosPage() {
                     onChange={(e) => updatePaymentRow(row.id, { amount: e.currentTarget.value })}
                     style={{ flex: 1.5 }}
                   />
-                  <Button variant="light" color="gray" size="sm" px="xs" onClick={() => fillRemaining(row.id)}>
+                  <Button variant="light" size="sm" px="xs" onClick={() => fillRemaining(row.id)}>
                     Fill
                   </Button>
                   {payments.length > 1 ? (

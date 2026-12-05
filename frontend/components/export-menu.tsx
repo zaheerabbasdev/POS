@@ -30,7 +30,7 @@ export function ExportMenu({ reportType, filters }: ExportMenuProps) {
   return (
     <Menu position="bottom-end" shadow="md">
       <Menu.Target>
-        <Button variant="subtle" size="sm" color="gray" leftSection={<Download size={16} />} loading={pending !== null}>
+        <Button variant="subtle" size="sm" leftSection={<Download size={16} />} loading={pending !== null}>
           {pending ? "Exporting..." : "Export"}
         </Button>
       </Menu.Target>

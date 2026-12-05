@@ -707,6 +707,10 @@ All built on Mantine. A typical list page is `PageHeader` + `Paper` +
   `app-sidebar.tsx` (filters nav items against the current user's
   `permissions[]`), `admin-sidebar.tsx`, `dashboard-header.tsx`.
 
+**Buttons**: main-color `Button`s (filled/outline/light/subtle) take the teal
+accent from `--accent-gradient` through the `Button.extend` vars in
+`lib/theme.ts` — leave `color` unset for actions; use `red` for destructive ones.
+
 **Styling rules**: colors are named by role in `lib/theme.ts` (`brand`, `teal`,
 `gray`, `green`, `yellow`, `red`, `blue`) — use those names, don't write hex
 values in components. Shadows, the brand backdrop (`app-bg-brand`), side-menu

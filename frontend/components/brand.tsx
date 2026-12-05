@@ -37,7 +37,7 @@ export function Brand({
           overflow: "hidden",
           color: "#fff",
           background: accent
-            ? "linear-gradient(135deg, #159490, #0e6a67)"
+            ? "var(--accent-gradient)"
             : inverted
             ? "rgb(255 255 255 / 0.1)"
             : "linear-gradient(135deg, var(--mantine-color-brand-6), var(--mantine-color-teal-6))",

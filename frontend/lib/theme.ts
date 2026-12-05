@@ -1,4 +1,4 @@
-import { createTheme, type MantineColorsTuple, type MantineThemeOverride } from "@mantine/core";
+import { Button, createTheme, type MantineColorsTuple, type MantineThemeOverride } from "@mantine/core";
 
 /**
  * Central Mantine theme for Mobile Shop POS.
@@ -20,6 +20,39 @@ const BODY_FONT = "var(--font-inter), 'Inter', ui-sans-serif, system-ui, -apple-
 const DISPLAY_FONT = "var(--font-display), 'Plus Jakarta Sans', var(--font-inter), ui-sans-serif, system-ui, sans-serif";
 
 const fieldDefaults = { defaultProps: { radius: "md", size: "sm" } };
+
+/**
+ * Every main-colour button wears the side menu's accent: a deep teal gradient
+ * with white text, and teal tints for its outline/light/subtle forms. Buttons
+ * given another color (red for delete, gray) keep it.
+ */
+const TEAL_TEXT = "var(--mantine-color-teal-8)";
+const BUTTON_ACCENTS: Record<string, Record<string, string>> = {
+  filled: {
+    "--button-bg": "var(--accent-gradient)",
+    // Mantine hovers with background-color, which sits under a gradient; globals.css darkens on hover.
+    "--button-hover": "var(--mantine-color-teal-8)",
+    "--button-color": "#fff",
+    "--button-bd": "1px solid transparent",
+  },
+  outline: {
+    "--button-bg": "transparent",
+    "--button-hover": "var(--mantine-color-teal-0)",
+    "--button-color": TEAL_TEXT,
+    "--button-bd": "1px solid color-mix(in srgb, var(--mantine-color-teal-7) 55%, transparent)",
+  },
+  light: { "--button-bg": "var(--mantine-color-teal-0)", "--button-hover": "var(--mantine-color-teal-1)", "--button-color": TEAL_TEXT },
+  subtle: { "--button-hover": "var(--mantine-color-teal-0)", "--button-color": TEAL_TEXT },
+};
+
+const button = Button.extend({
+  defaultProps: { radius: "md" },
+  styles: { root: { fontWeight: 600 } },
+  vars: (_theme, props) => {
+    const accented = !props.color || props.color === "brand";
+    return { root: (accented ? BUTTON_ACCENTS[props.variant ?? "filled"] : undefined) ?? {} };
+  },
+});
 
 export const theme: MantineThemeOverride = createTheme({
   // ─── Typography ───────────────────────────────────────────────────────────
@@ -63,7 +96,7 @@ export const theme: MantineThemeOverride = createTheme({
 
   // ─── Component Defaults ───────────────────────────────────────────────────
   components: {
-    Button: { defaultProps: { radius: "md" }, styles: { root: { fontWeight: 600 } } },
+    Button: button,
     TextInput: fieldDefaults,
     PasswordInput: fieldDefaults,
     NumberInput: fieldDefaults,

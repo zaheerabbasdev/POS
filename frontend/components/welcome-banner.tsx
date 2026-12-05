@@ -40,7 +40,7 @@ export function WelcomeBanner({ title, subtitle, links }: { title: string; subti
                 href={link.href}
                 size="md"
                 fz="sm"
-                variant="default"
+                variant={index === 0 ? "filled" : "default"}
                 rightSection={index === 0 ? <ArrowRight size={16} /> : undefined}
                 className={index === 0 ? "app-banner-primary" : "app-banner-secondary"}
               >

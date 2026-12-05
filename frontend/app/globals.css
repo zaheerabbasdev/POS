@@ -112,7 +112,9 @@
 :root {
   --shadow-card: 0 1px 2px color-mix(in srgb, #091d32 5%, transparent), 0 8px 24px -16px color-mix(in srgb, #091d32 18%, transparent);
   --shadow-lift: 0 2px 4px color-mix(in srgb, #091d32 6%, transparent), 0 18px 40px -18px color-mix(in srgb, #091d32 32%, transparent);
-  --shadow-button: 0 6px 16px -8px color-mix(in srgb, #091d32 55%, transparent);
+  --shadow-button: 0 10px 20px -12px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  /* The app's action colour: main buttons and the side menu. Carries white text. */
+  --accent-gradient: linear-gradient(135deg, #159490, #0e6a67);
 }
 
 body {
@@ -166,14 +168,8 @@ h3 {
 }
 
 /* Banner buttons sit on the dark backdrop. */
-.mantine-Button-root.app-banner-primary[data-variant="default"],
-.mantine-Button-root.app-banner-primary[data-variant="default"]:hover {
-  background: #fff;
-  border-color: #fff;
-  color: var(--mantine-color-brand-7);
-}
-.mantine-Button-root.app-banner-primary[data-variant="default"]:hover {
-  background: var(--mantine-color-brand-0);
+.mantine-Button-root.app-banner-primary:not(:disabled) {
+  box-shadow: 0 12px 24px -12px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.35);
 }
 .mantine-Button-root.app-banner-secondary[data-variant="default"],
 .mantine-Button-root.app-banner-secondary[data-variant="default"]:hover {
@@ -238,7 +234,7 @@ h3 {
 /* ─── Side menu ─────────────────────────────────────────────────────────────── */
 .app-sidebar {
   /* One accent for the whole menu: a deep teal that carries white text. */
-  --nav-accent: linear-gradient(135deg, #159490, #0e6a67);
+  --nav-accent: var(--accent-gradient);
   --nav-accent-soft: #2cc4be;
   --nav-ink: rgb(255 255 255 / 0.8);
   position: sticky;
@@ -508,12 +504,16 @@ h3 {
   border-color: var(--mantine-color-gray-2);
 }
 
-.mantine-Button-root[data-variant="filled"]:not(:disabled) {
+/* Filled buttons. Mantine only adds data-variant when the prop is written out. */
+.mantine-Button-root:is(:not([data-variant]), [data-variant="filled"]):not(:disabled) {
   box-shadow: var(--shadow-button);
 }
+.mantine-Button-root:is(:not([data-variant]), [data-variant="filled"]):not(:disabled, [data-loading]):hover {
+  filter: brightness(0.9);
+}
 .mantine-Button-root[data-variant="default"]:not(:disabled):hover {
-  border-color: var(--mantine-color-brand-2);
-  background-color: var(--mantine-color-brand-0);
+  border-color: var(--mantine-color-teal-6);
+  background-color: var(--mantine-color-teal-0);
 }
 
 .mantine-Badge-root[data-variant="light"] {
