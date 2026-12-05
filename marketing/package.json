@@ -1,0 +1,10 @@
+{
+  "name": "pos-marketing",
+  "private": true,
+  "scripts": {
+    "video": "node make-video.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.54.2"
+  }
+}

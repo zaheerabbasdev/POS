@@ -109,7 +109,7 @@ export async function createWarrantyClaim(shopId: string, input: CreateWarrantyC
         ...(warranty.imeiId !== null ? { imeiId: warranty.imeiId } : {}),
         problemDescription: input.issue,
         estimatedCost: 0,
-        remarks: `Warranty claim — covered under warranty ${warranty.id}.`,
+        remarks: `Warranty claim — covered under warranty until ${warranty.expiryDate.toISOString().slice(0, 10)}.`,
       },
     });
 

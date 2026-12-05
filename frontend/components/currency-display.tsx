@@ -43,7 +43,10 @@ export function CurrencyDisplay({
   );
 }
 
-/** Inline currency value that uses the value as-is (already formatted by the backend). */
+/**
+ * Inline currency value that uses the value as-is (already formatted by the backend).
+ * A <span>, so "-<MoneyText />" stays on one line inside other text.
+ */
 export function MoneyText({
   value,
   fw,
@@ -57,6 +60,7 @@ export function MoneyText({
 }) {
   return (
     <Text
+      component="span"
       size={size}
       fw={fw}
       c={c}

@@ -23,6 +23,7 @@ import { StatCard } from "@/components/stat-card";
 import { fetchExpenses, deleteExpense, type Expense } from "@/lib/api/expenses";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { ExpenseFormDialog } from "./expense-form-dialog";
+import { codeLabel } from "@/lib/code-label";
 
 const PAGE_SIZE = 50;
 
@@ -118,7 +119,7 @@ export default function ExpensesPage() {
               header: "Method",
               render: (e) => (
                 <Badge variant="outline" color="gray" size="sm">
-                  {e.paymentMethod}
+                  {codeLabel(e.paymentMethod)}
                 </Badge>
               ),
             },

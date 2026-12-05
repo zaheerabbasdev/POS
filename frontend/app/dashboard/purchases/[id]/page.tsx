@@ -20,6 +20,7 @@ import { MoneyText } from "@/components/currency-display";
 import { fetchPurchase } from "@/lib/api/purchases";
 import { PurchaseReturnDialog } from "./purchase-return-dialog";
 import { PurchaseEditDialog } from "./purchase-edit-dialog";
+import { codeLabel } from "@/lib/code-label";
 
 export default function PurchaseDetailPage(props: PageProps<"/dashboard/purchases/[id]">) {
   const { id } = use(props.params);
@@ -172,7 +173,7 @@ export default function PurchaseDetailPage(props: PageProps<"/dashboard/purchase
               {purchase.payments.map((payment) => (
                 <Group key={payment.id} justify="space-between">
                   <Text size="sm" c="dimmed">
-                    {payment.method} · {new Date(payment.date).toLocaleDateString()}
+                    {codeLabel(payment.method)} · {new Date(payment.date).toLocaleDateString()}
                   </Text>
                   <Text size="sm"><MoneyText value={payment.amount} /></Text>
                 </Group>

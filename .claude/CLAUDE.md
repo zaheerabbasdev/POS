@@ -21,6 +21,9 @@ Windows installer (Electron) — see `desktop/README.md`. `npm run dist` there
 builds it; the engine detects it through `DESKTOP_APP=1` (and listens on
 `HOST`), and `next.config.ts` emits a standalone build when `DESKTOP_BUILD=1`.
 
+`marketing/` builds the promotional videos from the packaged desktop app
+(`node make-video.js`; contact details in `config.json`; needs ffmpeg).
+
 Requirements source: `req/POS Doc.docx` (a 6-volume BRD/SRS/DDD/SAD/UI-UX/API
 spec), extracted to `req/POS_Doc_extracted.txt`.
 
@@ -549,7 +552,7 @@ Identical CRUD shape on all three:
 | Method | Path | Permission |
 |---|---|---|
 | GET | `/` , `/:id` | REPAIR_VIEW, REPAIR_MANAGE |
-| POST | `/` (device/IMEI as free text) | REPAIR_MANAGE |
+| POST | `/` (device/IMEI as free text, kept as prefixes in `remarks` — see `modules/repairs/repairNotes.ts`, BUG-017) | REPAIR_MANAGE |
 | PATCH | `/:id/status` (auto-stamps delivery date; locked after DELIVERED/CANCELLED) | REPAIR_MANAGE |
 | PATCH | `/:id` (diagnosis/cost/technician/remarks) | REPAIR_MANAGE |
 | POST | `/:id/items` ("Record Parts Used" — decrements real inventory atomically; not on DELIVERED/CANCELLED repairs, not IMEI products) | REPAIR_MANAGE |
@@ -691,7 +694,8 @@ All built on Mantine. A typical list page is `PageHeader` + `Paper` +
 - `action-menu.tsx` — per-row "⋯" menu.
 - `confirm-modal.tsx` — confirmation that explains the consequence; accepts
   extra fields as children. `confirm-dialog.tsx` is a simpler older variant.
-- `currency-display.tsx` — `CurrencyDisplay` / `MoneyText` money formatting.
+- `currency-display.tsx` — `CurrencyDisplay` / `MoneyText` money formatting
+  (`MoneyText` is a `<span>`; show stored codes through `lib/code-label.ts`).
 - `status-badge.tsx` (colors from `lib/theme.ts`), `shop-status-badge.tsx`.
 - `stat-card.tsx`, `stat-tile.tsx` — KPI tiles; status is never color alone.
 - `image-upload-field.tsx` — thumbnail + Upload/Replace/Remove, used for

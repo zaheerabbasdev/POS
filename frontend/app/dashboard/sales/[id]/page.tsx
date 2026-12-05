@@ -28,6 +28,7 @@ import { createPayment } from "@/lib/api/payments";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { PAYMENT_METHOD_ITEMS } from "@/lib/select-items";
 import { SalesReturnDialog } from "./sales-return-dialog";
+import { codeLabel } from "@/lib/code-label";
 
 export default function SaleDetailPage(props: PageProps<"/dashboard/sales/[id]">) {
   const { id } = use(props.params);
@@ -235,7 +236,7 @@ export default function SaleDetailPage(props: PageProps<"/dashboard/sales/[id]">
               {sale.payments.map((payment) => (
                 <Group key={payment.id} justify="space-between">
                   <Text size="sm" c="dimmed">
-                    {payment.type} · {payment.method} · {new Date(payment.date).toLocaleDateString()}
+                    {codeLabel(payment.type)} · {codeLabel(payment.method)} · {new Date(payment.date).toLocaleDateString()}
                   </Text>
                   <Text size="sm"><MoneyText value={payment.amount} /></Text>
                 </Group>

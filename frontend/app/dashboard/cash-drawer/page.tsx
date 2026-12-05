@@ -24,6 +24,7 @@ import { MoneyText } from "@/components/currency-display";
 import { PaginationControls } from "@/components/pagination-controls";
 import { fetchCurrentDrawer, fetchDrawerSummary, fetchDrawerHistory, openDrawer, closeDrawer, cashIn, cashOut } from "@/lib/api/cash-drawer";
 import { getApiErrorMessage } from "@/lib/api-client";
+import { codeLabel } from "@/lib/code-label";
 
 const HISTORY_PAGE_SIZE = 20;
 
@@ -258,7 +259,7 @@ export default function CashDrawerPage() {
               header: "Type",
               render: (t) => (
                 <Badge variant="outline" color="gray">
-                  {t.type}
+                  {codeLabel(t.type)}
                 </Badge>
               ),
             },

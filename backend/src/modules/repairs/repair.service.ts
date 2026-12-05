@@ -3,6 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { generateCode } from "../../common/utils/code.js";
 import { buildPaginationMeta, getPaginationParams, type PaginationQuery } from "../../common/utils/pagination.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../../common/errors/AppError.js";
+import { joinRemarks, splitRemarks } from "./repairNotes.js";
 
 const repairListInclude = {
   customer: { select: { id: true, firstName: true, lastName: true, phone: true } },
@@ -14,14 +15,15 @@ const repairListInclude = {
 type RepairListRow = Prisma.RepairGetPayload<{ include: typeof repairListInclude }>;
 
 function toRepairListItem(repair: RepairListRow) {
+  const typed = splitRemarks(repair.remarks);
   return {
     id: repair.id,
     repairTicketNumber: repair.repairTicketNumber,
     customerId: repair.customer.id,
     customer: [repair.customer.firstName, repair.customer.lastName].filter(Boolean).join(" "),
     customerPhone: repair.customer.phone,
-    device: repair.product?.productName ?? null,
-    imei: repair.imeiNumber?.imeiNumber ?? null,
+    device: repair.product?.productName ?? typed.device,
+    imei: repair.imeiNumber?.imeiNumber ?? typed.imei,
     technician: repair.technician
       ? [repair.technician.firstName, repair.technician.lastName].filter(Boolean).join(" ")
       : null,
@@ -47,7 +49,7 @@ function toRepairDetailDto(repair: RepairDetailRow) {
   return {
     ...toRepairListItem(repair),
     diagnosis: repair.diagnosis,
-    remarks: repair.remarks,
+    remarks: splitRemarks(repair.remarks).notes,
     items: repair.items.map((item) => ({
       id: item.id,
       productId: item.productId,
@@ -141,9 +143,7 @@ export async function createRepair(shopId: string, input: CreateRepairInput) {
     if (imeiRecord) imeiId = imeiRecord.id;
   }
 
-  const remarksParts: string[] = [];
-  if (input.device) remarksParts.push(`Device: ${input.device}`);
-  if (input.imei && !imeiId) remarksParts.push(`IMEI (unregistered): ${input.imei}`);
+  const remarks = joinRemarks({ device: input.device ?? null, imei: input.imei && !imeiId ? input.imei : null, notes: null });
 
   const repair = await prisma.repair.create({
     data: {
@@ -156,7 +156,7 @@ export async function createRepair(shopId: string, input: CreateRepairInput) {
       problemDescription: input.problem,
       ...(input.estimatedCost !== undefined ? { estimatedCost: input.estimatedCost } : {}),
       ...(input.expectedDeliveryDate !== undefined ? { expectedDeliveryDate: input.expectedDeliveryDate } : {}),
-      ...(remarksParts.length > 0 ? { remarks: remarksParts.join(" · ") } : {}),
+      ...(remarks ? { remarks } : {}),
     },
     include: repairDetailInclude,
   });
@@ -212,7 +212,8 @@ export async function updateRepair(shopId: string, id: string, input: UpdateRepa
       ...(input.estimatedCost !== undefined ? { estimatedCost: input.estimatedCost } : {}),
       ...(input.actualCost !== undefined ? { actualCost: input.actualCost } : {}),
       ...(input.expectedDeliveryDate !== undefined ? { expectedDeliveryDate: input.expectedDeliveryDate } : {}),
-      ...(input.remarks !== undefined ? { remarks: input.remarks } : {}),
+      // The screen edits only the notes; the typed device name stays.
+      ...(input.remarks !== undefined ? { remarks: joinRemarks({ ...splitRemarks(existing.remarks), notes: input.remarks }) } : {}),
     },
     include: repairDetailInclude,
   });

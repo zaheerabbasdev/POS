@@ -416,7 +416,7 @@ export default function PosPage() {
       </Group>
 
       <div style={{ display: "flex", gap: "1rem" }} className="lg:flex-row flex-col">
-        <Stack style={{ flex: 1 }} gap="md">
+        <Stack style={{ flex: 1, minWidth: 0 }} gap="md">
           <div style={{ position: "relative" }} ref={searchContainerRef}>
             <TextInput
               ref={searchInputRef}
@@ -478,7 +478,7 @@ export default function PosPage() {
 
           <Card withBorder radius="md" p={0}>
             <ScrollArea>
-              <Table verticalSpacing="sm" horizontalSpacing="md">
+              <Table verticalSpacing="sm" horizontalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>Product</Table.Th>

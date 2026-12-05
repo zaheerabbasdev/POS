@@ -36,6 +36,7 @@ import {
   fetchSupplierBalance,
   fetchSupplierPurchases,
 } from "@/lib/api/reports";
+import { codeLabel } from "@/lib/code-label";
 
 const CATEGORY_OPTIONS = [
   { value: "sales", label: "Sales" },
@@ -347,7 +348,7 @@ function InventoryReports({ range }: { range: Range }) {
               ),
             },
             { key: "product", header: "Product", render: (r) => <Text size="sm" fw={500}>{r.productName}</Text> },
-            { key: "type", header: "Type", render: (r) => <Text size="sm">{r.type}</Text> },
+            { key: "type", header: "Type", render: (r) => <Text size="sm">{codeLabel(r.type)}</Text> },
             { key: "qty", header: "Qty", align: "right", render: (r) => <Text size="sm">{r.quantity}</Text> },
             {
               key: "reference",

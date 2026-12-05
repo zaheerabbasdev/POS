@@ -11,6 +11,7 @@ import {
   Center,
 } from "@mantine/core";
 import { fetchStockHistory, type InventoryItem } from "@/lib/api/inventory";
+import { codeLabel } from "@/lib/code-label";
 
 interface HistoryDialogProps {
   open: boolean;
@@ -57,7 +58,7 @@ export function HistoryDialog({ open, onOpenChange, item }: HistoryDialogProps) 
               data.map((entry) => (
                 <Table.Tr key={entry.id}>
                   <Table.Td>
-                    <Badge variant="outline" color="gray">{entry.type}</Badge>
+                    <Badge variant="outline" color="gray">{codeLabel(entry.type)}</Badge>
                   </Table.Td>
                   <Table.Td ta="right" c={entry.quantity < 0 ? "red" : "brand"} fw={500}>
                     {entry.quantity > 0 ? `+${entry.quantity}` : entry.quantity}
