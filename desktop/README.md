@@ -31,7 +31,7 @@ npm run pack      # the app only, unpacked, in release/win-unpacked
 npm start         # run from source, after `npm run stage`
 ```
 
-Raise `version` in `package.json` before building an update. Installing the new
+Raise `version` in `package.json` before building an update (1.0.1 added the new side menu and button colours). Installing the new
 version over the old one keeps the data; new database migrations are applied the
 next time the app starts.
 
